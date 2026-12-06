@@ -1,0 +1,30 @@
+
+# Environment variables
+.env
+.env.*
+
+# Node.js
+node_modules/
+npm-debug.log*
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+crash.log
+override.tf
+override.tf.json
+
+# AWS credentials and private keys
+.aws/
+*.pem
+*.key
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# VS Code
+.vscode/

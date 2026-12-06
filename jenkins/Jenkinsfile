@@ -1,0 +1,123 @@
+```groovy
+pipeline {
+    agent any
+
+    environment {
+        PROJECT_NAME = 'smart-expense-tracker'
+        COMPOSE_FILE = 'docker-compose.yml'
+    }
+
+    options {
+        timestamps()
+        disableConcurrentBuilds()
+    }
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                echo 'Checking out source code...'
+                checkout scm
+            }
+        }
+
+        stage('Validate Project Files') {
+            steps {
+                sh '''
+                    set -e
+
+                    test -f docker-compose.yml
+                    test -f .env
+                    test -f frontend/Dockerfile
+                    test -f backend/Dockerfile
+                    test -f database/init.sql
+
+                    echo "All required project files found."
+                '''
+            }
+        }
+
+        stage('Docker Compose Validation') {
+            steps {
+                sh '''
+                    set -e
+                    docker compose config --quiet
+                    echo "Docker Compose configuration is valid."
+                '''
+            }
+        }
+
+        stage('Build Docker Images') {
+            steps {
+                sh '''
+                    set -e
+                    docker compose build
+                '''
+            }
+        }
+
+        stage('Deploy Application') {
+            steps {
+                sh '''
+                    set -e
+                    docker compose up -d
+                '''
+            }
+        }
+
+        stage('Verify Containers') {
+            steps {
+                sh '''
+                    set -e
+
+                    echo "Waiting for application containers..."
+                    sleep 20
+
+                    docker compose ps
+
+                    docker compose ps --services --filter status=running
+                '''
+            }
+        }
+
+        stage('Application Health Check') {
+            steps {
+                sh '''
+                    set -e
+
+                    echo "Checking backend health..."
+
+                    for i in $(seq 1 12); do
+                        if curl -fsS http://localhost/api/health; then
+                            echo "Backend health check successful."
+                            exit 0
+                        fi
+
+                        echo "Waiting for backend..."
+                        sleep 5
+                    done
+
+                    echo "Backend health check failed."
+                    docker compose logs --tail=100
+                    exit 1
+                '''
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Smart Expense Tracker deployed successfully!'
+        }
+
+        failure {
+            echo 'Pipeline failed. Check Jenkins console output.'
+            sh 'docker compose logs --tail=100 || true'
+        }
+
+        always {
+            echo 'Jenkins pipeline execution completed.'
+        }
+    }
+}
+```
