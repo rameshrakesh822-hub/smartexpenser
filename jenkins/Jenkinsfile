@@ -4,6 +4,7 @@ pipeline {
 
     environment {
         PROJECT_NAME = 'smartexpenser'
+        COMPOSE_PROJECT_NAME = 'smartexpenser'
         COMPOSE_FILE = 'docker-compose.yml'
     }
 
