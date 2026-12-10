@@ -13,7 +13,9 @@ const db = mysql.createPool({
     queueLimit: 0,
 
     decimalNumbers: true,
-    dateStrings: true
+    dateStrings: true,
+
+    allowPublicKeyRetrieval: true
 });
 
 module.exports = db;
