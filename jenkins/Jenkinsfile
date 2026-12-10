@@ -3,7 +3,7 @@ pipeline {
     agent any
 
     environment {
-        PROJECT_NAME = 'smart-expense-tracker'
+        PROJECT_NAME = 'smartexpenser'
         COMPOSE_FILE = 'docker-compose.yml'
     }
 
