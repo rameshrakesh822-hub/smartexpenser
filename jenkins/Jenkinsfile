@@ -3,8 +3,7 @@ pipeline {
     agent any
 
     environment {
-        PROJECT_NAME = 'smartexpenser'
-        COMPOSE_PROJECT_NAME = 'smartexpenser'
+        PROJECT_NAME = 'smart-expense-tracker'
         COMPOSE_FILE = 'docker-compose.yml'
     }
 
@@ -22,15 +21,12 @@ pipeline {
             }
         }
 
-        stage('Prepare Environment') {
+        stage('Load Secure Environment') {
             steps {
                 sh '''
                     set -e
-
-                    cp /opt/smart-expense-tracker/.env .env
-                    chmod 600 .env
-
-                    echo "Environment file prepared successfully."
+                    install -m 600 /var/lib/jenkins/secrets/smartexpenser.env .env
+                    echo "Secure environment file loaded."
                 '''
             }
         }
@@ -55,9 +51,7 @@ pipeline {
             steps {
                 sh '''
                     set -e
-
                     docker compose config --quiet
-
                     echo "Docker Compose configuration is valid."
                 '''
             }
@@ -67,10 +61,7 @@ pipeline {
             steps {
                 sh '''
                     set -e
-
                     docker compose build
-
-                    echo "Docker images built successfully."
                 '''
             }
         }
@@ -79,10 +70,7 @@ pipeline {
             steps {
                 sh '''
                     set -e
-
                     docker compose up -d
-
-                    echo "Application deployment completed."
                 '''
             }
         }
@@ -96,8 +84,6 @@ pipeline {
                     sleep 20
 
                     docker compose ps
-
-                    docker compose ps --services --filter status=running
                 '''
             }
         }
@@ -107,24 +93,20 @@ pipeline {
                 sh '''
                     set -e
 
-                    echo "Checking application health..."
+                    echo "Checking backend health..."
 
                     for i in $(seq 1 12); do
-
                         if curl -fsS http://localhost/api/health; then
-                            echo "Application health check successful."
+                            echo "Backend health check successful."
                             exit 0
                         fi
 
-                        echo "Waiting for application..."
+                        echo "Waiting for backend..."
                         sleep 5
-
                     done
 
-                    echo "Application health check failed."
-
+                    echo "Backend health check failed."
                     docker compose logs --tail=100
-
                     exit 1
                 '''
             }
@@ -132,14 +114,12 @@ pipeline {
     }
 
     post {
-
         success {
             echo 'Smart Expense Tracker deployed successfully!'
         }
 
         failure {
             echo 'Pipeline failed. Check Jenkins console output.'
-
             sh 'docker compose logs --tail=100 || true'
         }
 
