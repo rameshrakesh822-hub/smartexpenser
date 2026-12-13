@@ -70,7 +70,7 @@ pipeline {
             steps {
                 sh '''
                     set -e
-                    docker compose up -d
+                    docker compose -p smartexpenser up -d
                 '''
             }
         }
