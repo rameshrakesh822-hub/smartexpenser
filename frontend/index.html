@@ -53,13 +53,24 @@
                     >
 
                     <label for="loginPassword">Password</label>
-                    <input
-                        type="password"
-                        id="loginPassword"
-                        placeholder="Enter your password"
-                        autocomplete="current-password"
-                        required
-                    >
+
+                    <div class="password-wrapper">
+                        <input
+                            type="password"
+                            id="loginPassword"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            onclick="togglePassword('loginPassword', this)"
+                            aria-label="Show password"
+                            aria-pressed="false"
+                        >👁️</button>
+                    </div>
 
                     <button type="submit" id="loginBtn">
                         Login
@@ -90,14 +101,25 @@
                     >
 
                     <label for="registerPassword">Password</label>
-                    <input
-                        type="password"
-                        id="registerPassword"
-                        placeholder="Minimum 8 characters"
-                        minlength="8"
-                        autocomplete="new-password"
-                        required
-                    >
+
+                    <div class="password-wrapper">
+                        <input
+                            type="password"
+                            id="registerPassword"
+                            placeholder="Minimum 8 characters"
+                            minlength="8"
+                            autocomplete="new-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            onclick="togglePassword('registerPassword', this)"
+                            aria-label="Show password"
+                            aria-pressed="false"
+                        >👁️</button>
+                    </div>
 
                     <button type="submit" id="registerBtn">
                         Create Account
@@ -267,6 +289,25 @@
     </footer>
 
     <script src="script.js"></script>
+
+    <script>
+        function togglePassword(inputId, button) {
+            const passwordInput = document.getElementById(inputId);
+
+            if (!passwordInput) return;
+
+            const isHidden = passwordInput.type === "password";
+
+            passwordInput.type = isHidden ? "text" : "password";
+
+            button.textContent = isHidden ? "🙈" : "👁️";
+            button.setAttribute(
+                "aria-label",
+                isHidden ? "Hide password" : "Show password"
+            );
+            button.setAttribute("aria-pressed", String(isHidden));
+        }
+    </script>
 
 </body>
 </html>
