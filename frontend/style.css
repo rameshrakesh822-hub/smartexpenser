@@ -5,11 +5,17 @@
     box-sizing: border-box;
 }
 
+[hidden] {
+    display: none !important;
+}
+
 body {
     font-family: Arial, sans-serif;
     background: #f4f6fb;
     color: #202638;
 }
+
+/* HEADER */
 
 .header {
     background: #172554;
@@ -48,6 +54,12 @@ body {
     margin-top: 5px;
 }
 
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
 .status {
     font-size: 13px;
     color: #dbeafe;
@@ -62,11 +74,127 @@ body {
     margin-right: 6px;
 }
 
+.logged-in-user {
+    font-size: 13px;
+    color: #dbeafe;
+}
+
+.logout-btn {
+    padding: 9px 15px;
+    background: #ef4444;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.logout-btn:hover {
+    background: #dc2626;
+}
+
+/* MAIN CONTAINER */
+
 .container {
     width: 90%;
     max-width: 1250px;
     margin: 35px auto;
 }
+
+/* AUTHENTICATION */
+
+.auth-section {
+    min-height: 65vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 430px;
+    padding: 35px;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.07);
+}
+
+.auth-card h2 {
+    font-size: 26px;
+    margin-bottom: 9px;
+    color: #172554;
+}
+
+.auth-card > p {
+    color: #7b8497;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+.auth-card form label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin: 16px 0 7px;
+}
+
+.auth-card form input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #dce1eb;
+    border-radius: 8px;
+    outline: none;
+    font-size: 14px;
+}
+
+.auth-card form input:focus {
+    border-color: #3b82f6;
+}
+
+.auth-card form button {
+    width: 100%;
+    padding: 13px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    margin-top: 23px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.auth-card form button:hover {
+    background: #1d4ed8;
+}
+
+.auth-card form button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.auth-toggle {
+    margin-top: 22px;
+    text-align: center;
+    font-size: 13px;
+    color: #64748b;
+}
+
+.auth-toggle button {
+    background: none;
+    border: none;
+    color: #2563eb;
+    font-weight: bold;
+    cursor: pointer;
+    margin-left: 5px;
+    font-size: 13px;
+}
+
+.auth-toggle button:hover {
+    text-decoration: underline;
+}
+
+/* DASHBOARD */
 
 .welcome {
     display: flex;
@@ -90,6 +218,8 @@ body {
     color: #64748b;
     font-size: 14px;
 }
+
+/* SUMMARY CARDS */
 
 .summary-grid {
     display: grid;
@@ -133,6 +263,8 @@ body {
     font-size: 12px;
 }
 
+/* CONTENT PANELS */
+
 .content-grid {
     display: grid;
     grid-template-columns: 340px 1fr;
@@ -156,15 +288,17 @@ body {
     margin-bottom: 22px;
 }
 
-form label {
+/* EXPENSE FORM */
+
+.form-panel form label {
     display: block;
     font-size: 13px;
     font-weight: bold;
     margin: 15px 0 7px;
 }
 
-form input,
-form select {
+.form-panel form input,
+.form-panel form select {
     width: 100%;
     padding: 12px;
     border: 1px solid #dce1eb;
@@ -174,12 +308,12 @@ form select {
     background: white;
 }
 
-form input:focus,
-form select:focus {
+.form-panel form input:focus,
+.form-panel form select:focus {
     border-color: #3b82f6;
 }
 
-form button {
+.form-panel form button {
     width: 100%;
     padding: 13px;
     background: #2563eb;
@@ -192,14 +326,16 @@ form button {
     font-weight: bold;
 }
 
-form button:hover {
+.form-panel form button:hover {
     background: #1d4ed8;
 }
 
-form button:disabled {
+.form-panel form button:disabled {
     opacity: 0.6;
     cursor: not-allowed;
 }
+
+/* MESSAGES */
 
 .message {
     margin-top: 12px;
@@ -213,6 +349,8 @@ form button:disabled {
 .message.error {
     color: #dc2626;
 }
+
+/* TRANSACTIONS */
 
 .transaction-heading {
     display: flex;
@@ -281,12 +419,16 @@ th {
     padding: 30px;
 }
 
+/* FOOTER */
+
 footer {
     text-align: center;
     color: #94a3b8;
     font-size: 12px;
     padding: 25px;
 }
+
+/* RESPONSIVE DESIGN */
 
 @media (max-width: 900px) {
     .content-grid {
@@ -301,10 +443,13 @@ footer {
 @media (max-width: 550px) {
     .header {
         padding: 18px 5%;
+        flex-wrap: wrap;
+        gap: 12px;
     }
 
-    .status {
-        display: none;
+    .header-actions {
+        width: 100%;
+        justify-content: space-between;
     }
 
     .brand h1 {
@@ -324,5 +469,9 @@ footer {
 
     .panel {
         padding: 18px;
+    }
+
+    .auth-card {
+        padding: 25px 20px;
     }
 }

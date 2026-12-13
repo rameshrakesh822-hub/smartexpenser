@@ -2,14 +2,20 @@
 const express = require("express");
 const router = express.Router();
 const db = require("../config/db");
+const authMiddleware = require("../middleware/authMiddleware");
 
-// GET: Get all expenses and income
+// Protect all expense routes
+router.use(authMiddleware);
+
+// GET: Get logged-in user's transactions
 router.get("/", async (req, res) => {
     try {
         const [expenses] = await db.query(
             `SELECT id, title, amount, type, category, date
              FROM transactions
-             ORDER BY date DESC, id DESC`
+             WHERE user_id = ?
+             ORDER BY date DESC, id DESC`,
+            [req.user.id]
         );
 
         res.status(200).json({
@@ -28,11 +34,11 @@ router.get("/", async (req, res) => {
     }
 });
 
-// GET: Get income and expense summary
+// GET: Get logged-in user's income and expense summary
 router.get("/summary", async (req, res) => {
     try {
-        const [rows] = await db.query(`
-            SELECT
+        const [rows] = await db.query(
+            `SELECT
                 COALESCE(
                     SUM(CASE WHEN type = 'income' THEN amount ELSE 0 END),
                     0
@@ -43,8 +49,10 @@ router.get("/summary", async (req, res) => {
                     0
                 ) AS totalExpense
 
-            FROM transactions
-        `);
+             FROM transactions
+             WHERE user_id = ?`,
+            [req.user.id]
+        );
 
         const totalIncome = Number(rows[0].totalIncome);
         const totalExpense = Number(rows[0].totalExpense);
@@ -68,19 +76,25 @@ router.get("/summary", async (req, res) => {
     }
 });
 
-// POST: Add a new transaction
+// POST: Add transaction for logged-in user
 router.post("/", async (req, res) => {
     try {
         const { title, amount, type, category, date } = req.body;
 
         if (
-            !title ||
             typeof title !== "string" ||
+            !title.trim() ||
+            title.trim().length > 150 ||
             !Number.isFinite(Number(amount)) ||
             Number(amount) <= 0 ||
             !["income", "expense"].includes(type) ||
-            !category ||
-            !date
+            typeof category !== "string" ||
+            !category.trim() ||
+            category.trim().length > 100 ||
+            typeof date !== "string" ||
+            !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+            Number.isNaN(Date.parse(`${date}T00:00:00Z`)) ||
+            new Date(`${date}T00:00:00Z`).toISOString().slice(0, 10) !== date
         ) {
             return res.status(400).json({
                 success: false,
@@ -90,13 +104,14 @@ router.post("/", async (req, res) => {
 
         const [result] = await db.query(
             `INSERT INTO transactions
-             (title, amount, type, category, date)
-             VALUES (?, ?, ?, ?, ?)`,
+             (user_id, title, amount, type, category, date)
+             VALUES (?, ?, ?, ?, ?, ?)`,
             [
+                req.user.id,
                 title.trim(),
                 Number(amount),
                 type,
-                category,
+                category.trim(),
                 date
             ]
         );
@@ -117,7 +132,7 @@ router.post("/", async (req, res) => {
     }
 });
 
-// DELETE: Delete a transaction by ID
+// DELETE: Delete only logged-in user's transaction
 router.delete("/:id", async (req, res) => {
     try {
         const id = Number(req.params.id);
@@ -130,8 +145,8 @@ router.delete("/:id", async (req, res) => {
         }
 
         const [result] = await db.query(
-            "DELETE FROM transactions WHERE id = ?",
-            [id]
+            "DELETE FROM transactions WHERE id = ? AND user_id = ?",
+            [id, req.user.id]
         );
 
         if (result.affectedRows === 0) {
