@@ -129,6 +129,7 @@ body {
     color: #7b8497;
     font-size: 14px;
     margin-bottom: 20px;
+    line-height: 1.6;
 }
 
 .auth-card form label {
@@ -149,6 +150,7 @@ body {
 
 .auth-card form input:focus {
     border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.10);
 }
 
 .auth-card form button {
@@ -162,6 +164,7 @@ body {
     cursor: pointer;
     font-size: 14px;
     font-weight: bold;
+    transition: 0.2s ease;
 }
 
 .auth-card form button:hover {
@@ -172,6 +175,8 @@ body {
     opacity: 0.6;
     cursor: not-allowed;
 }
+
+/* AUTH TOGGLE */
 
 .auth-toggle {
     margin-top: 22px;
@@ -194,6 +199,33 @@ body {
     text-decoration: underline;
 }
 
+/* FORGOT PASSWORD LINK */
+
+.forgot-password-link {
+    display: block;
+    width: 100%;
+    text-align: right;
+    margin-top: 12px;
+}
+
+.forgot-password-link button,
+.back-login-btn {
+    background: none !important;
+    border: none !important;
+    color: #2563eb !important;
+    font-size: 13px !important;
+    font-weight: bold;
+    cursor: pointer;
+    padding: 5px !important;
+    margin: 0 !important;
+    width: auto !important;
+}
+
+.forgot-password-link button:hover,
+.back-login-btn:hover {
+    text-decoration: underline;
+}
+
 /* PASSWORD SHOW / HIDE */
 
 .password-wrapper {
@@ -213,20 +245,16 @@ body {
     right: 10px;
     top: 50%;
     transform: translateY(-50%);
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     width: auto;
     height: auto;
     margin: 0;
     padding: 5px;
-
     background: transparent;
     border: none;
     border-radius: 6px;
-
     color: #64748b;
     cursor: pointer;
     transition: color 0.2s ease, background 0.2s ease;
@@ -394,6 +422,7 @@ body {
 .message {
     margin-top: 12px;
     font-size: 13px;
+    line-height: 1.5;
 }
 
 .message.success {

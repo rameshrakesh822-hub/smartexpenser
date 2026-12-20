@@ -4,6 +4,7 @@ const AUTH_URL = "/api/users";
 
 let authToken = sessionStorage.getItem("expenseToken");
 let currentUser = null;
+let resetToken = null;
 
 // DOM ELEMENTS
 const authSection = document.getElementById("authSection");
@@ -11,12 +12,18 @@ const dashboardSection = document.getElementById("dashboardSection");
 
 const loginForm = document.getElementById("loginForm");
 const registerForm = document.getElementById("registerForm");
+const forgotPasswordForm = document.getElementById("forgotPasswordForm");
+const resetPasswordForm = document.getElementById("resetPasswordForm");
 
 const authTitle = document.getElementById("authTitle");
 const authSubtitle = document.getElementById("authSubtitle");
 const authMessage = document.getElementById("authMessage");
+const authToggle = document.getElementById("authToggle");
 const authToggleText = document.getElementById("authToggleText");
 const authToggleBtn = document.getElementById("authToggleBtn");
+
+const forgotPasswordBtn = document.getElementById("forgotPasswordBtn");
+const backToLoginBtn = document.getElementById("backToLoginBtn");
 
 const loggedInUser = document.getElementById("loggedInUser");
 const logoutBtn = document.getElementById("logoutBtn");
@@ -99,12 +106,22 @@ async function apiRequest(url, options = {}) {
     return data;
 }
 
-// AUTH SCREEN TOGGLE
-function showLoginForm() {
-    loginForm.hidden = false;
+// HIDE ALL AUTH FORMS
+function hideAllAuthForms() {
+    loginForm.hidden = true;
     registerForm.hidden = true;
+    forgotPasswordForm.hidden = true;
+    resetPasswordForm.hidden = true;
+}
 
-    authTitle.textContent = " Hey Welcome Back!";
+// LOGIN SCREEN
+function showLoginForm() {
+    hideAllAuthForms();
+
+    loginForm.hidden = false;
+    authToggle.hidden = false;
+
+    authTitle.textContent = "Hey Welcome Back!";
     authSubtitle.textContent = "Login to manage your expenses.";
 
     authToggleText.textContent = "Don't have an account?";
@@ -113,9 +130,12 @@ function showLoginForm() {
     showAuthMessage("", "");
 }
 
+// REGISTER SCREEN
 function showRegisterForm() {
-    loginForm.hidden = true;
+    hideAllAuthForms();
+
     registerForm.hidden = false;
+    authToggle.hidden = false;
 
     authTitle.textContent = "Create Account";
     authSubtitle.textContent = "Register to start tracking your expenses.";
@@ -126,11 +146,153 @@ function showRegisterForm() {
     showAuthMessage("", "");
 }
 
+// FORGOT PASSWORD SCREEN
+function showForgotPasswordForm() {
+    hideAllAuthForms();
+
+    forgotPasswordForm.hidden = false;
+    authToggle.hidden = true;
+
+    authTitle.textContent = "Forgot Password?";
+    authSubtitle.textContent =
+        "Enter your registered email to receive a password reset link.";
+
+    showAuthMessage("", "");
+}
+
+// RESET PASSWORD SCREEN
+function showResetPasswordForm() {
+    hideAllAuthForms();
+
+    resetPasswordForm.hidden = false;
+    authToggle.hidden = true;
+
+    authTitle.textContent = "Reset Password";
+    authSubtitle.textContent =
+        "Create a new password for your account.";
+
+    showAuthMessage("", "");
+}
+
+// AUTH SCREEN TOGGLE
 authToggleBtn.addEventListener("click", () => {
-    if (loginForm.hidden) {
+    if (loginForm.hidden && registerForm.hidden) {
+        showLoginForm();
+    } else if (loginForm.hidden) {
         showLoginForm();
     } else {
         showRegisterForm();
+    }
+});
+
+// FORGOT PASSWORD BUTTON
+forgotPasswordBtn.addEventListener("click", () => {
+    const loginEmail = document.getElementById("loginEmail").value.trim();
+
+    document.getElementById("forgotEmail").value = loginEmail;
+
+    showForgotPasswordForm();
+});
+
+// BACK TO LOGIN
+backToLoginBtn.addEventListener("click", () => {
+    forgotPasswordForm.reset();
+    showLoginForm();
+});
+
+// SEND PASSWORD RESET EMAIL
+forgotPasswordForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const email = document.getElementById("forgotEmail").value.trim();
+    const forgotSubmitBtn = document.getElementById("forgotSubmitBtn");
+
+    if (!email) {
+        showAuthMessage("Please enter your email address.", "error");
+        return;
+    }
+
+    forgotSubmitBtn.disabled = true;
+    forgotSubmitBtn.textContent = "Sending...";
+
+    try {
+        const result = await apiRequest(`${AUTH_URL}/forgot-password`, {
+            method: "POST",
+            body: JSON.stringify({ email })
+        });
+
+        showAuthMessage(
+            result.message ||
+            "If an account exists with this email, a password reset link has been sent.",
+            "success"
+        );
+
+    } catch (error) {
+        showAuthMessage(error.message, "error");
+    } finally {
+        forgotSubmitBtn.disabled = false;
+        forgotSubmitBtn.textContent = "Send Reset Link";
+    }
+});
+
+// RESET PASSWORD SUBMISSION
+resetPasswordForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const newPassword = document.getElementById("newPassword").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
+
+    const resetPasswordSubmitBtn =
+        document.getElementById("resetPasswordSubmitBtn");
+
+    if (!resetToken) {
+        showAuthMessage(
+            "Invalid or missing reset link. Please request a new one.",
+            "error"
+        );
+        return;
+    }
+
+    if (newPassword.length < 8) {
+        showAuthMessage(
+            "Password must contain at least 8 characters.",
+            "error"
+        );
+        return;
+    }
+
+    if (newPassword !== confirmPassword) {
+        showAuthMessage("Passwords do not match.", "error");
+        return;
+    }
+
+    resetPasswordSubmitBtn.disabled = true;
+    resetPasswordSubmitBtn.textContent = "Resetting...";
+
+    try {
+        const result = await apiRequest(`${AUTH_URL}/reset-password`, {
+            method: "POST",
+            body: JSON.stringify({
+                token: resetToken,
+                newPassword
+            })
+        });
+
+        resetToken = null;
+        resetPasswordForm.reset();
+
+        showLoginForm();
+
+        showAuthMessage(
+            result.message || "Password reset successfully. Please login with your new password.",
+            "success"
+        );
+
+    } catch (error) {
+        showAuthMessage(error.message, "error");
+    } finally {
+        resetPasswordSubmitBtn.disabled = false;
+        resetPasswordSubmitBtn.textContent = "Reset Password";
     }
 });
 
@@ -484,4 +646,29 @@ document.getElementById("refreshBtn").addEventListener("click", () => {
 });
 
 // APPLICATION START
-checkLoginSession();
+function startApplication() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const tokenFromURL = urlParams.get("resetToken");
+
+    if (tokenFromURL) {
+        resetToken = tokenFromURL;
+
+        // Remove the token from the visible browser address.
+        window.history.replaceState(
+            {},
+            document.title,
+            window.location.pathname
+        );
+
+        authSection.hidden = false;
+        dashboardSection.hidden = true;
+        logoutBtn.hidden = true;
+
+        showResetPasswordForm();
+        return;
+    }
+
+    checkLoginSession();
+}
+
+startApplication();
