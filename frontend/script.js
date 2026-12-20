@@ -104,7 +104,7 @@ function showLoginForm() {
     loginForm.hidden = false;
     registerForm.hidden = true;
 
-    authTitle.textContent = "Welcome Back!";
+    authTitle.textContent = " Hey Welcome Back!";
     authSubtitle.textContent = "Login to manage your expenses.";
 
     authToggleText.textContent = "Don't have an account?";
