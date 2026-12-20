@@ -233,7 +233,7 @@ body {
 }
 
 .auth-card form .password-wrapper .toggle-password:hover {
-    background: #f1f5f9;
+    background: #e4f8d4;
     color: #2563eb;
 }
 
@@ -285,7 +285,7 @@ body {
 .summary-card {
     padding: 25px;
     border-radius: 14px;
-    background: rgb(99, 97, 97);
+    background: rgb(247, 245, 245);
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
     border-left: 5px solid;
 }
