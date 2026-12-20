@@ -285,7 +285,7 @@ body {
 .summary-card {
     padding: 25px;
     border-radius: 14px;
-    background: rgb(206, 128, 128);
+    background: rgb(99, 97, 97);
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
     border-left: 5px solid;
 }
