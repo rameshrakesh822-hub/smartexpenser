@@ -202,13 +202,32 @@ body {
 /* FORGOT PASSWORD LINK */
 
 .forgot-password-link {
-    display: block;
+    display: flex;
+    justify-content: flex-end;
     width: 100%;
-    text-align: right;
-    margin-top: 12px;
+    margin-top: 8px;
+    margin-bottom: 0;
 }
 
-.forgot-password-link button,
+.forgot-password-link button {
+    background: none !important;
+    border: none !important;
+    color: #2563eb !important;
+    font-size: 12px !important;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 3px 0 !important;
+    margin: 0 !important;
+    width: auto !important;
+}
+
+.forgot-password-link button:hover {
+    text-decoration: underline;
+    background: none !important;
+}
+
+/* BACK TO LOGIN */
+
 .back-login-btn {
     background: none !important;
     border: none !important;
@@ -221,7 +240,6 @@ body {
     width: auto !important;
 }
 
-.forgot-password-link button:hover,
 .back-login-btn:hover {
     text-decoration: underline;
 }
