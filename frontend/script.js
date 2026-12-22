@@ -392,18 +392,22 @@ loginForm.addEventListener("submit", async (event) => {
 });
 
 // OPEN DASHBOARD
+
+// OPEN DASHBOARD
 async function openDashboard() {
     authSection.hidden = true;
     dashboardSection.hidden = false;
 
     logoutBtn.hidden = false;
+    loggedInUser.hidden = false;
 
     loggedInUser.textContent = currentUser
-        ? `Welcome, ${currentUser.name}`
+        ? `Welcome, ${currentUser.name} 👋`
         : "Welcome";
 
     await loadTransactions();
 }
+
 
 // LOGOUT
 function logout(reason = "") {
