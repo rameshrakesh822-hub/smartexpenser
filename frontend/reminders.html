@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Payment Reminder Center</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #172033;
+            margin: 0;
+            padding: 20px;
+        }
+        main { max-width: 760px; margin: auto; }
+        section {
+            background: white;
+            border-radius: 14px;
+            padding: 20px;
+            margin: 18px 0;
+        }
+        label { display: block; margin: 12px 0; }
+        input, select, button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 6px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font: inherit;
+        }
+        button {
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+            border: none;
+        }
+        button:disabled { opacity: .6; }
+        a { color: #2563eb; }
+        .item { border-bottom: 1px solid #e2e8f0; padding: 14px 0; }
+        .item button { width: auto; }
+        #message { white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+<main>
+    <a href="/">← Back to expense tracker</a>
+    <h1>Payment Reminder Center</h1>
+    <section>
+        <h2>Add reminder</h2>
+        <form id="reminderForm">
+            <label>Payment name
+                <input name="payment_name" required maxlength="150"
+                       placeholder="e.g. Internet bill">
+            </label>
+            <label>Amount (₹)
+                <input name="amount" type="number" min="0.01"
+                       max="9999999999.99" step="0.01" required>
+            </label>
+            <label>Due date
+                <input name="due_date" type="date" required>
+            </label>
+            <label>Frequency
+                <select name="recurrence">
+                    <option value="once">Once</option>
+                    <option value="monthly">Monthly</option>
+                </select>
+            </label>
+            <button type="submit">Add reminder</button>
+        </form>
+        <p id="message" role="status"></p>
+    </section>
+    <section>
+        <h2>Payment reminders</h2>
+        <div id="reminderList"></div>
+    </section>
+</main>
+<script>
+    const api = "/api/payment-reminders";
+    const form = document.getElementById("reminderForm");
+    const list = document.getElementById("reminderList");
+    const message = document.getElementById("message");
+
+    async function request(path = "", options = {}) {
+        const token = sessionStorage.getItem("expenseToken");
+        if (!token) throw new Error("Please login to the expense tracker first.");
+        const response = await fetch(api + path, {
+            ...options,
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: "Bearer " + token
+            }
+        });
+        const data = await response.json();
+        if (!response.ok) {
+            throw new Error(data.error || data.message || "Request failed");
+        }
+        return data;
+    }
+
+    async function loadReminders() {
+        try {
+            const rows = await request();
+            list.replaceChildren();
+            if (!rows.length) list.textContent = "No reminders yet.";
+            rows.forEach(row => {
+                const item = document.createElement("div");
+                item.className = "item";
+                const title = document.createElement("strong");
+                title.textContent = row.payment_name;
+                const details = document.createElement("p");
+                const date = String(row.due_date).slice(0, 10);
+                details.textContent =
+                    `₹${row.amount} · ${date} · ${row.status} · ${row.recurrence}`;
+                item.append(title, details);
+                if (!row.paid_at) {
+                    const button = document.createElement("button");
+                    button.textContent = "Mark paid";
+                    button.onclick = async () => {
+                        button.disabled = true;
+                        try {
+                            await request(`/${row.id}/paid`, { method: "PATCH" });
+                            message.textContent = "Marked as paid.";
+                            await loadReminders();
+                        } catch (error) {
+                            message.textContent = error.message;
+                            button.disabled = false;
+                        }
+                    };
+                    item.append(button);
+                }
+                list.append(item);
+            });
+        } catch (error) {
+            list.textContent = error.message;
+        }
+    }
+
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+        const button = form.querySelector("button");
+        button.disabled = true;
+        try {
+            const data = Object.fromEntries(new FormData(form));
+            await request("", { method: "POST", body: JSON.stringify(data) });
+            form.reset();
+            message.textContent = "Reminder added.";
+            await loadReminders();
+        } catch (error) {
+            message.textContent = error.message;
+        } finally {
+            button.disabled = false;
+        }
+    });
+
+    loadReminders();
+</script>
+</body>
+</html>

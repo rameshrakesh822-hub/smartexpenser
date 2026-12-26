@@ -1,4 +1,3 @@
-
 require("dotenv").config();
 
 const express = require("express");
@@ -6,6 +5,8 @@ const db = require("./config/db");
 
 const expenseRoutes = require("./routes/expenseRoutes");
 const userRoutes = require("./routes/userRoutes");
+const authMiddleware = require("./middleware/authMiddleware");
+const createReminderRoutes = require("./routes/paymentReminderRoutes");
 
 const app = express();
 
@@ -17,6 +18,7 @@ app.use(express.json());
 // API Routes
 app.use("/api/expenses", expenseRoutes);
 app.use("/api", userRoutes);
+app.use("/api/payment-reminders", createReminderRoutes(authMiddleware));
 
 // Root route
 app.get("/", (req, res) => {
