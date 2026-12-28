@@ -420,13 +420,20 @@ async function loadMonthlyComparison() {
             ctx.fillStyle = "#3b82f6"; ctx.fillRect(x,y,bw,bh);
             ctx.fillStyle = "#64748b"; ctx.font = "11px Arial"; ctx.textAlign = "center"; ctx.fillText(v.label,x+bw/2,215);
         });
-        const active = values.filter(v => v.amount > 0);
-        if (active.length < 2) insight.textContent = "Add expenses across months to see the month-over-month change.";
-        else {
-            const a=active[active.length-2].amount,b=active[active.length-1].amount;
-            const pct=a ? ((b-a)/a)*100 : null;
-            insight.textContent = pct === null ? "Latest month expense: "+formatCurrency(b) :
-                "Expenses "+(pct>0?"increased ":pct<0?"decreased ":"stayed the same ")+(pct===0?"":Math.abs(pct).toFixed(1)+"% ")+"compared with the previous active month.";
+        const previous = values[values.length - 2];
+        const latest = values[values.length - 1];
+        if (!previous || !latest) {
+            insight.textContent = "Not enough monthly data to compare.";
+        } else if (previous.amount === 0 && latest.amount === 0) {
+            insight.textContent = "No expenses recorded in the latest two months.";
+        } else if (previous.amount === 0) {
+            insight.textContent = "Latest month expense: " + formatCurrency(latest.amount) + ". Previous month had no expenses.";
+        } else {
+            const pct = ((latest.amount - previous.amount) / previous.amount) * 100;
+            insight.textContent = "Expenses " +
+                (pct > 0 ? "increased " : pct < 0 ? "decreased " : "stayed the same ") +
+                (pct === 0 ? "" : Math.abs(pct).toFixed(1) + "% ") +
+                "compared with the previous calendar month.";
         }
     } catch (error) { insight.textContent = "Unable to load monthly comparison."; console.error(error); }
 }
