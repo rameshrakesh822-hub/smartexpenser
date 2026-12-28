@@ -5,6 +5,7 @@ const AUTH_URL = "/api/users";
 let authToken = sessionStorage.getItem("expenseToken");
 let currentUser = null;
 let resetToken = null;
+let reminderRefreshTimer = null;
 
 // DOM ELEMENTS
 const authSection = document.getElementById("authSection");
@@ -391,7 +392,63 @@ loginForm.addEventListener("submit", async (event) => {
     }
 });
 
-// OPEN DASHBOARD
+// PAYMENT REMINDER ALERTS
+async function loadReminderAlerts() {
+    const list = document.getElementById("reminderAlerts");
+    const badge = document.getElementById("reminderBadge");
+    if (!list || !badge || !authToken) return;
+
+    try {
+        const reminders = await apiRequest("/api/payment-reminders");
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const alerts = (Array.isArray(reminders) ? reminders : []).filter(item => {
+            if (item.paid_at) return false;
+            const due = new Date(String(item.due_date).slice(0, 10) + "T00:00:00");
+            const days = Math.round((due - today) / 86400000);
+            return days <= 3;
+        }).sort((a, b) => String(a.due_date).localeCompare(String(b.due_date)));
+
+        badge.textContent = String(alerts.length);
+        badge.hidden = alerts.length === 0;
+        list.replaceChildren();
+
+        if (!alerts.length) {
+            const empty = document.createElement("p");
+            empty.className = "reminder-empty";
+            empty.textContent = "No payment alerts right now.";
+            list.appendChild(empty);
+            return;
+        }
+
+        alerts.forEach(item => {
+            const due = new Date(String(item.due_date).slice(0, 10) + "T00:00:00");
+            const days = Math.round((due - today) / 86400000);
+            const row = document.createElement("div");
+            row.className = "reminder-alert-item";
+            const name = document.createElement("strong");
+            name.textContent = item.payment_name;
+            const detail = document.createElement("span");
+            detail.textContent = formatCurrency(item.amount) + " · " +
+                (days < 0 ? Math.abs(days) + " day(s) overdue" :
+                 days === 0 ? "Due today" : days + " day(s) left");
+            row.append(name, detail);
+            list.appendChild(row);
+        });
+    } catch (error) {
+        console.error("Reminder alerts error:", error);
+    }
+}
+
+const reminderBell = document.getElementById("reminderBell");
+if (reminderBell) {
+    reminderBell.addEventListener("click", () => {
+        const panel = document.getElementById("reminderPanel");
+        panel.hidden = !panel.hidden;
+        reminderBell.setAttribute("aria-expanded", String(!panel.hidden));
+        if (!panel.hidden) loadReminderAlerts();
+    });
+}
 
 // OPEN DASHBOARD
 async function openDashboard() {
@@ -406,11 +463,20 @@ async function openDashboard() {
         : "Welcome";
 
     await loadTransactions();
+    await loadReminderAlerts();
+    if (reminderRefreshTimer) clearInterval(reminderRefreshTimer);
+    reminderRefreshTimer = setInterval(loadReminderAlerts, 60000);
 }
 
 
 // LOGOUT
 function logout(reason = "") {
+    if (reminderRefreshTimer) clearInterval(reminderRefreshTimer);
+    reminderRefreshTimer = null;
+    const reminderBadge = document.getElementById("reminderBadge");
+    const reminderPanel = document.getElementById("reminderPanel");
+    if (reminderBadge) reminderBadge.hidden = true;
+    if (reminderPanel) reminderPanel.hidden = true;
     authToken = null;
     currentUser = null;
 
