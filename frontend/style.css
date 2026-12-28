@@ -1010,3 +1010,12 @@ select:focus-visible {
     .dashboard-tools { width: 100%; justify-content: space-between; }
     .reminder-panel { right: 0; }
 }
+
+
+.comparison-panel{margin-top:22px}
+.comparison-heading,.comparison-actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.comparison-actions select{width:auto;min-width:130px}
+.comparison-insight{margin:14px 0 8px;color:#475569;font-size:13px}
+.comparison-chart-wrap{width:100%;min-height:240px;overflow:hidden}
+#monthlyComparisonChart{display:block;width:100%;height:240px}
+@media(max-width:600px){.comparison-heading{align-items:flex-start;flex-direction:column}.comparison-actions{width:100%;flex-wrap:wrap}.comparison-actions select{flex:1}}
