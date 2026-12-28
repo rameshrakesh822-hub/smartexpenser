@@ -392,6 +392,52 @@ loginForm.addEventListener("submit", async (event) => {
     }
 });
 
+
+let comparisonData = [];
+async function loadMonthlyComparison() {
+    const insight = document.getElementById("comparisonInsight");
+    const canvas = document.getElementById("monthlyComparisonChart");
+    if (!insight || !canvas || !authToken) return;
+    try {
+        const months = document.getElementById("comparisonMonths").value;
+        const result = await apiRequest(API_URL + "/monthly-comparison?months=" + months);
+        const rows = result.data || [];
+        const now = new Date();
+        const values = [];
+        for (let i = Number(months) - 1; i >= 0; i--) {
+            const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+            const key = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+            const found = rows.find(r => r.month === key);
+            values.push({ month: key, label: d.toLocaleDateString("en-IN", {month:"short"}), amount: found ? Number(found.totalExpense) : 0 });
+        }
+        comparisonData = values;
+        const width = Math.max(canvas.clientWidth, 280), height = 240, ratio = window.devicePixelRatio || 1;
+        canvas.width = width * ratio; canvas.height = height * ratio; canvas.style.height = height + "px";
+        const ctx = canvas.getContext("2d"); ctx.setTransform(ratio,0,0,ratio,0,0); ctx.clearRect(0,0,width,height);
+        const max = Math.max(1, ...values.map(v => v.amount)), slot = width / values.length;
+        values.forEach((v,i) => {
+            const bh = v.amount / max * 170, bw = Math.min(38,slot * .58), x = i*slot+(slot-bw)/2, y = 185-bh;
+            ctx.fillStyle = "#3b82f6"; ctx.fillRect(x,y,bw,bh);
+            ctx.fillStyle = "#64748b"; ctx.font = "11px Arial"; ctx.textAlign = "center"; ctx.fillText(v.label,x+bw/2,215);
+        });
+        const active = values.filter(v => v.amount > 0);
+        if (active.length < 2) insight.textContent = "Add expenses across months to see the month-over-month change.";
+        else {
+            const a=active[active.length-2].amount,b=active[active.length-1].amount;
+            const pct=a ? ((b-a)/a)*100 : null;
+            insight.textContent = pct === null ? "Latest month expense: "+formatCurrency(b) :
+                "Expenses "+(pct>0?"increased ":pct<0?"decreased ":"stayed the same ")+(pct===0?"":Math.abs(pct).toFixed(1)+"% ")+"compared with the previous active month.";
+        }
+    } catch (error) { insight.textContent = "Unable to load monthly comparison."; console.error(error); }
+}
+document.getElementById("comparisonMonths")?.addEventListener("change", loadMonthlyComparison);
+document.getElementById("downloadComparison")?.addEventListener("click", () => {
+    if (!comparisonData.length) return;
+    const csv = ["Month,Total Expense (INR)", ...comparisonData.map(v => v.month + "," + v.amount.toFixed(2))].join("\n");
+    const url = URL.createObjectURL(new Blob([csv], {type:"text/csv;charset=utf-8"}));
+    const a = document.createElement("a"); a.href=url; a.download="monthly-expense-comparison.csv"; a.click(); URL.revokeObjectURL(url);
+});
+
 // PAYMENT REMINDER ALERTS
 async function loadReminderAlerts() {
     const list = document.getElementById("reminderAlerts");
@@ -464,6 +510,7 @@ async function openDashboard() {
 
     await loadTransactions();
     await loadReminderAlerts();
+    await loadMonthlyComparison();
     if (reminderRefreshTimer) clearInterval(reminderRefreshTimer);
     reminderRefreshTimer = setInterval(loadReminderAlerts, 60000);
 }
