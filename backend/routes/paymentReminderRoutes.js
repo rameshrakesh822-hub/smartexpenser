@@ -55,7 +55,14 @@ module.exports = function createReminderRoutes(authenticate) {
       const [result] = await db.query(
         `UPDATE payment_reminders
          SET due_date = CASE
-               WHEN recurrence = 'monthly' THEN DATE_ADD(due_date, INTERVAL 1 MONTH)
+               WHEN recurrence = 'monthly' THEN
+                 DATE_ADD(
+                   due_date,
+                   INTERVAL GREATEST(
+                     1,
+                     TIMESTAMPDIFF(MONTH, due_date, CURDATE()) + 1
+                   ) MONTH
+                 )
                ELSE due_date
              END,
              paid_at = CASE WHEN recurrence = 'monthly' THEN NULL ELSE NOW() END
