@@ -53,7 +53,12 @@ module.exports = function createReminderRoutes(authenticate) {
   router.patch('/:id/paid', async (req, res) => {
     try {
       const [result] = await db.query(
-        `UPDATE payment_reminders SET paid_at = NOW()
+        `UPDATE payment_reminders
+         SET due_date = CASE
+               WHEN recurrence = 'monthly' THEN DATE_ADD(due_date, INTERVAL 1 MONTH)
+               ELSE due_date
+             END,
+             paid_at = CASE WHEN recurrence = 'monthly' THEN NULL ELSE NOW() END
          WHERE id = ? AND user_id = ? AND paid_at IS NULL`,
         [req.params.id, req.user.id]
       );
