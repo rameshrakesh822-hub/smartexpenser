@@ -7,7 +7,6 @@
     <title>Smart Expense Tracker</title>
     <link rel="stylesheet" href="style.css">
 </head>
-<a href="/reminders.html">Payment Reminder Center</a>
 <body>
 
     <header class="header">
@@ -243,7 +242,16 @@
                     <h2>Dashboard</h2>
                     <p>Track your income and expenses in one place.</p>
                 </div>
-                <div class="today" id="todayDate"></div>
+                <div class="dashboard-tools">
+                    <div class="reminder-alert-wrap">
+                        <button id="reminderBell" class="reminder-bell" type="button" aria-label="Payment reminders" aria-expanded="false">🔔<span id="reminderBadge" class="reminder-badge" hidden>0</span></button>
+                        <div id="reminderPanel" class="reminder-panel" hidden>
+                            <div class="reminder-panel-heading"><strong>Payment alerts</strong><a href="/reminders.html">Manage all reminders</a></div>
+                            <div id="reminderAlerts" class="reminder-alerts"><p class="reminder-empty">No alerts</p></div>
+                        </div>
+                    </div>
+                    <div class="today" id="todayDate"></div>
+                </div>
             </section>
 
             <section class="summary-grid">
