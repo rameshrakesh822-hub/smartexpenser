@@ -7,7 +7,6 @@
     <title>Smart Expense Tracker</title>
     <link rel="stylesheet" href="style.css">
 </head>
-<a href="/reminders.html">Payment Reminder Center</a>
 <body>
 
     <header class="header">
@@ -243,7 +242,16 @@
                     <h2>Dashboard</h2>
                     <p>Track your income and expenses in one place.</p>
                 </div>
-                <div class="today" id="todayDate"></div>
+                <div class="dashboard-tools">
+                    <div class="reminder-alert-wrap">
+                        <button id="reminderBell" class="reminder-bell" type="button" aria-label="Payment reminders" aria-expanded="false">🔔<span id="reminderBadge" class="reminder-badge" hidden>0</span></button>
+                        <div id="reminderPanel" class="reminder-panel" hidden>
+                            <div class="reminder-panel-heading"><strong>Payment alerts</strong><a href="/reminders.html">Manage all reminders</a></div>
+                            <div id="reminderAlerts" class="reminder-alerts"><p class="reminder-empty">No alerts</p></div>
+                        </div>
+                    </div>
+                    <div class="today" id="todayDate"></div>
+                </div>
             </section>
 
             <section class="summary-grid">
@@ -264,6 +272,18 @@
                     <h2 id="expense">₹0.00</h2>
                     <span>Money spent</span>
                 </div>
+            </section>
+
+            <section class="panel comparison-panel">
+                <div class="comparison-heading">
+                    <div><h3>Monthly Expense Comparison</h3><p class="panel-subtitle">Compare monthly spending.</p></div>
+                    <div class="comparison-actions">
+                        <select id="comparisonMonths" aria-label="Comparison period"><option value="6">Last 6 months</option><option value="12">Last 12 months</option></select>
+                        <button id="downloadComparison" class="refresh-btn" type="button">Download CSV</button>
+                    </div>
+                </div>
+                <p id="comparisonInsight" class="comparison-insight">Loading comparison...</p>
+                <div class="comparison-chart-wrap"><canvas id="monthlyComparisonChart" aria-label="Monthly expense bar chart"></canvas></div>
             </section>
 
             <section class="content-grid">

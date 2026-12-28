@@ -34,6 +34,21 @@ router.get("/", async (req, res) => {
     }
 });
 
+// GET: Month-over-month expense comparison (last 6 or 12 months)
+router.get('/monthly-comparison', async (req, res) => {
+    try {
+        const requested = Number(req.query.months || 6);
+        const months = requested === 12 ? 12 : 6;
+        const [rows] = await db.query(
+            "SELECT DATE_FORMAT(date, '%Y-%m') AS month, COALESCE(SUM(CASE WHEN type = 'expense' THEN amount ELSE 0 END), 0) AS totalExpense FROM transactions WHERE user_id = ? AND date >= DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL ? MONTH), '%Y-%m-01') AND date < DATE_FORMAT(DATE_ADD(CURDATE(), INTERVAL 1 MONTH), '%Y-%m-01') GROUP BY DATE_FORMAT(date, '%Y-%m') ORDER BY month ASC",
+            [req.user.id, months - 1]
+        );
+        res.status(200).json({ success: true, months, data: rows.map(row => ({ month: row.month, totalExpense: Number(row.totalExpense) })) });
+    } catch (error) {
+        console.error('Monthly comparison error:', error);
+        res.status(500).json({ success: false, message: 'Unable to load monthly comparison' });
+    }
+});
 // GET: Get logged-in user's income and expense summary
 router.get("/summary", async (req, res) => {
     try {
