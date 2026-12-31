@@ -50,6 +50,52 @@ module.exports = function createReminderRoutes(authenticate) {
     }
   });
 
+  router.patch('/:id', async (req, res) => {
+    const { payment_name, amount, due_date, recurrence } = req.body;
+    if (typeof payment_name !== 'string' || !payment_name.trim() ||
+        payment_name.trim().length > 150 || !Number.isFinite(Number(amount)) ||
+        Number(amount) <= 0 || Number(amount) > 9999999999.99 ||
+        typeof due_date !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(due_date) ||
+        !['once', 'monthly'].includes(recurrence)) {
+      return res.status(400).json({ error: 'Enter valid payment details' });
+    }
+    try {
+      const [result] = await db.query(
+        `UPDATE payment_reminders
+         SET payment_name = ?, amount = ?, due_date = ?, recurrence = ?
+         WHERE id = ? AND user_id = ?`,
+        [payment_name.trim(), Number(amount), due_date, recurrence, req.params.id, req.user.id]
+      );
+      if (!result.affectedRows) {
+        const [rows] = await db.query(
+          'SELECT id FROM payment_reminders WHERE id = ? AND user_id = ?',
+          [req.params.id, req.user.id]
+        );
+        if (!rows.length) return res.status(404).json({ error: 'Reminder not found' });
+      }
+      res.json({ message: 'Reminder updated successfully' });
+    } catch (err) {
+      console.error('Update reminder:', err);
+      res.status(500).json({ error: 'Could not update reminder' });
+    }
+  });
+
+  router.delete('/:id', async (req, res) => {
+    try {
+      const [result] = await db.query(
+        'DELETE FROM payment_reminders WHERE id = ? AND user_id = ?',
+        [req.params.id, req.user.id]
+      );
+      if (!result.affectedRows) {
+        return res.status(404).json({ error: 'Reminder not found' });
+      }
+      res.json({ message: 'Reminder deleted successfully' });
+    } catch (err) {
+      console.error('Delete reminder:', err);
+      res.status(500).json({ error: 'Could not delete reminder' });
+    }
+  });
+
   router.patch('/:id/paid', async (req, res) => {
     try {
       const [rows] = await db.query(
