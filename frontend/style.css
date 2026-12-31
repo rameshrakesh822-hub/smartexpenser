@@ -1019,3 +1019,110 @@ select:focus-visible {
 .comparison-chart-wrap{width:100%;min-height:240px;overflow:hidden}
 #monthlyComparisonChart{display:block;width:100%;height:240px}
 @media(max-width:600px){.comparison-heading{align-items:flex-start;flex-direction:column}.comparison-actions{width:100%;flex-wrap:wrap}.comparison-actions select{flex:1}}
+
+
+/* MOBILE LAYOUT REFINEMENTS */
+@media (max-width: 600px) {
+    .welcome {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .welcome > div:first-child {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .dashboard-tools {
+        position: relative;
+        width: 100%;
+        min-width: 0;
+        justify-content: flex-start;
+        gap: 12px;
+    }
+
+    .reminder-alert-wrap {
+        position: relative;
+        flex: 0 0 auto;
+    }
+
+    .reminder-panel {
+        left: 0;
+        right: auto;
+        width: min(340px, calc(100vw - 32px));
+        max-width: calc(100vw - 32px);
+        top: calc(100% + 8px);
+        max-height: min(360px, 60vh);
+    }
+
+    .reminder-panel-heading {
+        flex-wrap: wrap;
+        align-items: flex-start;
+    }
+
+    .reminder-panel-heading a {
+        font-size: 12px;
+        padding: 4px 0;
+    }
+
+    .comparison-panel,
+    .comparison-chart-wrap,
+    .content-grid,
+    .summary-grid,
+    .panel {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .comparison-actions {
+        align-items: stretch;
+    }
+
+    .comparison-actions select,
+    .comparison-actions button {
+        min-height: 42px;
+    }
+
+    .table-wrapper {
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    .container {
+        width: min(94%, 1250px);
+    }
+}
+
+@media (max-width: 380px) {
+    .header {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .brand {
+        align-items: flex-start;
+    }
+
+    .brand h1 {
+        font-size: 16px;
+        overflow-wrap: anywhere;
+    }
+
+    .brand p {
+        overflow-wrap: anywhere;
+    }
+
+    .container {
+        width: calc(100% - 24px);
+    }
+
+    .panel {
+        padding-left: 13px;
+        padding-right: 13px;
+    }
+
+    .reminder-panel {
+        width: calc(100vw - 24px);
+        max-width: calc(100vw - 24px);
+    }
+}
