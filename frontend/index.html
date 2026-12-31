@@ -271,23 +271,43 @@
 
             <section class="summary-grid">
                 <div class="summary-card balance-card">
-                    <p>Total Balance</p>
-                    <h2 id="balance">₹0.00</h2>
+                    <div class="summary-card-heading"><p>Total Balance</p><span class="summary-lock" aria-hidden="true">🔒</span></div>
+                    <h2 id="balance" class="summary-hidden" aria-live="polite">••••••</h2>
                     <span>Your available balance</span>
+                    <button class="summary-reveal-btn" type="button" data-summary-key="balance">Tap to view</button>
                 </div>
 
                 <div class="summary-card income-card">
-                    <p>Total Income</p>
-                    <h2 id="income">₹0.00</h2>
+                    <div class="summary-card-heading"><p>Total Income</p><span class="summary-lock" aria-hidden="true">🔒</span></div>
+                    <h2 id="income" class="summary-hidden" aria-live="polite">••••••</h2>
                     <span>Money received</span>
+                    <button class="summary-reveal-btn" type="button" data-summary-key="income">Tap to view</button>
                 </div>
 
                 <div class="summary-card expense-card">
-                    <p>Total Expenses</p>
-                    <h2 id="expense">₹0.00</h2>
+                    <div class="summary-card-heading"><p>Total Expenses</p><span class="summary-lock" aria-hidden="true">🔒</span></div>
+                    <h2 id="expense" class="summary-hidden" aria-live="polite">••••••</h2>
                     <span>Money spent</span>
+                    <button class="summary-reveal-btn" type="button" data-summary-key="expense">Tap to view</button>
                 </div>
             </section>
+
+            <div id="summaryVerifyModal" class="summary-modal" hidden>
+                <div class="summary-modal-backdrop" data-summary-close></div>
+                <section class="summary-modal-card" role="dialog" aria-modal="true" aria-labelledby="summaryModalTitle">
+                    <button class="summary-modal-close" type="button" data-summary-close aria-label="Close">×</button>
+                    <div class="summary-modal-icon" aria-hidden="true">🔐</div>
+                    <h3 id="summaryModalTitle">Verify it's you</h3>
+                    <p id="summaryModalDescription">Enter your Smart Expense Tracker login password to view this amount.</p>
+                    <form id="summaryVerifyForm">
+                        <label for="summaryVerifyPassword">Account password</label>
+                        <input id="summaryVerifyPassword" type="password" autocomplete="current-password" placeholder="Enter your login password" required>
+                        <p id="summaryVerifyMessage" class="summary-verify-message" role="alert"></p>
+                        <button id="summaryVerifyBtn" type="submit">Verify &amp; View</button>
+                    </form>
+                    <p class="summary-modal-note">For your privacy, the amount will hide automatically after 30 seconds.</p>
+                </section>
+            </div>
 
             <section class="panel comparison-panel">
                 <div class="comparison-heading">
