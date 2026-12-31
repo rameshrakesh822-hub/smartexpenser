@@ -1135,3 +1135,152 @@ select:focus-visible {
         max-width: calc(100vw - 24px);
     }
 }
+
+
+/* PRIVATE FINANCIAL SUMMARY */
+.summary-card-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+.summary-lock {
+    font-size: 15px;
+}
+.summary-card h2.summary-hidden {
+    letter-spacing: 4px;
+    color: #64748b;
+    user-select: none;
+}
+.summary-reveal-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+    margin-top: 10px;
+    padding: 7px 12px;
+    border: 1px solid #dbe4f0;
+    border-radius: 8px;
+    background: #fff;
+    color: #1d4ed8;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.summary-reveal-btn:hover {
+    background: #eff6ff;
+}
+.summary-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    padding: 18px;
+}
+.summary-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, .58);
+    backdrop-filter: blur(3px);
+}
+.summary-modal-card {
+    position: relative;
+    z-index: 1;
+    width: min(100%, 410px);
+    padding: 28px;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 24px 70px rgba(15, 23, 42, .25);
+}
+.summary-modal-close {
+    position: absolute;
+    top: 10px;
+    right: 14px;
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 9px;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 24px;
+    cursor: pointer;
+}
+.summary-modal-icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 15px;
+    border-radius: 14px;
+    background: #eff6ff;
+    font-size: 23px;
+}
+.summary-modal-card h3 {
+    margin: 0 0 8px;
+    color: #172554;
+    font-size: 21px;
+}
+.summary-modal-card > p {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.6;
+}
+.summary-modal-card form label {
+    display: block;
+    margin: 20px 0 7px;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 700;
+}
+.summary-modal-card form input {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    outline: none;
+    font-size: 16px;
+}
+.summary-modal-card form input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .12);
+}
+.summary-modal-card form button[type="submit"] {
+    width: 100%;
+    min-height: 47px;
+    margin-top: 12px;
+    border: 0;
+    border-radius: 9px;
+    background: #1d4ed8;
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+}
+.summary-modal-card form button:disabled {
+    opacity: .65;
+    cursor: wait;
+}
+.summary-verify-message {
+    min-height: 18px;
+    margin-top: 8px;
+    font-size: 12px;
+}
+.summary-verify-message.error {
+    color: #dc2626;
+}
+.summary-modal-card .summary-modal-note {
+    margin-top: 15px;
+    color: #94a3b8;
+    font-size: 11px;
+}
+@media (max-width: 600px) {
+    .summary-modal-card {
+        padding: 25px 20px;
+        border-radius: 15px;
+    }
+    .summary-reveal-btn {
+        min-height: 38px;
+    }
+}

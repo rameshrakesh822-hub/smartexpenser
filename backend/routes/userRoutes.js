@@ -418,6 +418,52 @@ router.post("/users/reset-password", async (req, res) => {
     }
 });
 
+// VERIFY PASSWORD BEFORE REVEALING PRIVATE FINANCIAL SUMMARY
+router.post("/users/verify-password", authMiddleware, async (req, res) => {
+    try {
+        const { password } = req.body;
+
+        if (typeof password !== "string" || !password) {
+            return res.status(400).json({
+                success: false,
+                message: "Please enter your account password."
+            });
+        }
+
+        const [users] = await db.query(
+            "SELECT password_hash FROM users WHERE id = ?",
+            [req.user.id]
+        );
+
+        if (users.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: "Account not found."
+            });
+        }
+
+        const passwordMatch = await bcrypt.compare(password, users[0].password_hash);
+
+        if (!passwordMatch) {
+            return res.status(401).json({
+                success: false,
+                message: "Incorrect password. Please try again."
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Password verified."
+        });
+    } catch (error) {
+        console.error("Summary password verification error:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Unable to verify password right now."
+        });
+    }
+});
+
 // GET LOGGED-IN USER
 router.get("/users/me", authMiddleware, async (req, res) => {
     try {

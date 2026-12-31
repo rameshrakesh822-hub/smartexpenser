@@ -6,6 +6,10 @@ let authToken = sessionStorage.getItem("expenseToken");
 let currentUser = null;
 let resetToken = null;
 let reminderRefreshTimer = null;
+let summaryValues = { balance: 0, income: 0, expense: 0 };
+let pendingSummaryKey = null;
+let revealedSummaryKey = null;
+let summaryRevealTimer = null;
 
 // DOM ELEMENTS
 const authSection = document.getElementById("authSection");
@@ -37,6 +41,11 @@ const submitBtn = document.getElementById("submitBtn");
 const balanceElement = document.getElementById("balance");
 const incomeElement = document.getElementById("income");
 const expenseElement = document.getElementById("expense");
+const summaryVerifyModal = document.getElementById("summaryVerifyModal");
+const summaryVerifyForm = document.getElementById("summaryVerifyForm");
+const summaryVerifyPassword = document.getElementById("summaryVerifyPassword");
+const summaryVerifyMessage = document.getElementById("summaryVerifyMessage");
+const summaryVerifyBtn = document.getElementById("summaryVerifyBtn");
 
 // TODAY'S DATE
 function getTodayDate() {
@@ -95,7 +104,7 @@ async function apiRequest(url, options = {}) {
 
     const data = await response.json().catch(() => ({}));
 
-    if (response.status === 401 && authToken) {
+    if (response.status === 401 && authToken && !options.skipAuthExpiryLogout) {
         logout("Your session has expired. Please login again.");
         throw new Error("Session expired. Please login again.");
     }
@@ -514,6 +523,91 @@ if (reminderBell) {
     });
 }
 
+// SUMMARY PRIVACY: reveal one amount only after server-side password verification.
+function hideSummaryAmounts() {
+    if (summaryRevealTimer) clearTimeout(summaryRevealTimer);
+    summaryRevealTimer = null;
+    revealedSummaryKey = null;
+    const elements = { balance: balanceElement, income: incomeElement, expense: expenseElement };
+    Object.entries(elements).forEach(([key, element]) => {
+        if (element) element.textContent = "••••••";
+    });
+    document.querySelectorAll(".summary-reveal-btn").forEach(button => {
+        button.textContent = "Tap to view";
+        button.setAttribute("aria-label", "Verify password to view " + button.dataset.summaryKey);
+    });
+}
+
+function closeSummaryVerifyModal() {
+    if (!summaryVerifyModal) return;
+    summaryVerifyModal.hidden = true;
+    summaryVerifyForm.reset();
+    summaryVerifyMessage.textContent = "";
+    summaryVerifyMessage.className = "summary-verify-message";
+    pendingSummaryKey = null;
+}
+
+document.querySelectorAll(".summary-reveal-btn").forEach(button => {
+    button.addEventListener("click", () => {
+        const key = button.dataset.summaryKey;
+        if (!key || !Object.prototype.hasOwnProperty.call(summaryValues, key)) return;
+        if (revealedSummaryKey === key) {
+            hideSummaryAmounts();
+            return;
+        }
+        pendingSummaryKey = key;
+        summaryVerifyModal.hidden = false;
+        summaryVerifyPassword.value = "";
+        summaryVerifyMessage.textContent = "";
+        summaryVerifyDescription.textContent = "Enter your Smart Expense Tracker login password to view your " +
+            (key === "balance" ? "total balance" : key === "income" ? "total income" : "total expenses") + ".";
+        window.setTimeout(() => summaryVerifyPassword.focus(), 0);
+    });
+});
+
+const summaryVerifyDescription = document.getElementById("summaryModalDescription");
+document.querySelectorAll("[data-summary-close]").forEach(button => {
+    button.addEventListener("click", closeSummaryVerifyModal);
+});
+
+summaryVerifyForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const password = summaryVerifyPassword.value;
+    if (!password || !pendingSummaryKey) return;
+
+    summaryVerifyBtn.disabled = true;
+    summaryVerifyBtn.textContent = "Verifying...";
+    summaryVerifyMessage.textContent = "";
+
+    try {
+        await apiRequest(`${AUTH_URL}/verify-password`, {
+            method: "POST",
+            body: JSON.stringify({ password }),
+            skipAuthExpiryLogout: true
+        });
+
+        const key = pendingSummaryKey;
+        hideSummaryAmounts();
+        const elements = { balance: balanceElement, income: incomeElement, expense: expenseElement };
+        elements[key].textContent = formatCurrency(summaryValues[key]);
+        revealedSummaryKey = key;
+        const revealButton = document.querySelector(`.summary-reveal-btn[data-summary-key="${key}"]`);
+        if (revealButton) {
+            revealButton.textContent = "Hide amount";
+            revealButton.setAttribute("aria-label", "Hide " + key);
+        }
+        closeSummaryVerifyModal();
+        summaryRevealTimer = setTimeout(hideSummaryAmounts, 30000);
+    } catch (error) {
+        summaryVerifyMessage.textContent = error.message || "Password verification failed.";
+        summaryVerifyMessage.className = "summary-verify-message error";
+        summaryVerifyPassword.select();
+    } finally {
+        summaryVerifyBtn.disabled = false;
+        summaryVerifyBtn.textContent = "Verify & View";
+    }
+});
+
 // OPEN DASHBOARD
 async function openDashboard() {
     authSection.hidden = true;
@@ -542,6 +636,8 @@ function logout(reason = "") {
     const reminderPanel = document.getElementById("reminderPanel");
     if (reminderBadge) reminderBadge.hidden = true;
     if (reminderPanel) reminderPanel.hidden = true;
+    hideSummaryAmounts();
+    closeSummaryVerifyModal();
     authToken = null;
     currentUser = null;
 
@@ -636,9 +732,8 @@ async function loadSummary() {
             summary.balance ?? (totalIncome - totalExpense)
         );
 
-        incomeElement.textContent = formatCurrency(totalIncome);
-        expenseElement.textContent = formatCurrency(totalExpense);
-        balanceElement.textContent = formatCurrency(balance);
+        summaryValues = { balance, income: totalIncome, expense: totalExpense };
+        hideSummaryAmounts();
 
     } catch (error) {
         console.error("Summary error:", error);
