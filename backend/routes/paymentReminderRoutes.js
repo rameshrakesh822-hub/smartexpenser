@@ -55,7 +55,7 @@ module.exports = function createReminderRoutes(authenticate) {
     if (typeof payment_name !== 'string' || !payment_name.trim() ||
         payment_name.trim().length > 150 || !Number.isFinite(Number(amount)) ||
         Number(amount) <= 0 || Number(amount) > 9999999999.99 ||
-        typeof due_date !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(due_date) ||
+        typeof due_date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(due_date) ||
         !['once', 'monthly'].includes(recurrence)) {
       return res.status(400).json({ error: 'Enter valid payment details' });
     }
