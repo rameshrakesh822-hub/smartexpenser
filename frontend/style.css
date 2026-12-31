@@ -1284,3 +1284,19 @@ select:focus-visible {
         min-height: 38px;
     }
 }
+
+
+/* CONSISTENT PRIVATE SUMMARY CARD ALIGNMENT */
+.summary-grid { align-items: stretch; }
+.summary-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 205px;
+}
+.summary-card-heading { width: 100%; min-height: 22px; }
+.summary-card > span { min-height: 18px; }
+.summary-reveal-btn { margin-top: auto; align-self: flex-start; }
+@media (max-width: 600px) {
+    .summary-card { min-height: 188px; }
+}

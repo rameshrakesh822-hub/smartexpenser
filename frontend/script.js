@@ -8,7 +8,7 @@ let resetToken = null;
 let reminderRefreshTimer = null;
 let summaryValues = { balance: 0, income: 0, expense: 0 };
 let pendingSummaryKey = null;
-let revealedSummaryKey = null;
+let summaryAmountsRevealed = false;
 let summaryRevealTimer = null;
 
 // DOM ELEMENTS
@@ -527,7 +527,7 @@ if (reminderBell) {
 function hideSummaryAmounts() {
     if (summaryRevealTimer) clearTimeout(summaryRevealTimer);
     summaryRevealTimer = null;
-    revealedSummaryKey = null;
+    summaryAmountsRevealed = false;
     const elements = { balance: balanceElement, income: incomeElement, expense: expenseElement };
     Object.entries(elements).forEach(([key, element]) => {
         if (element) element.textContent = "••••••";
@@ -551,7 +551,7 @@ document.querySelectorAll(".summary-reveal-btn").forEach(button => {
     button.addEventListener("click", () => {
         const key = button.dataset.summaryKey;
         if (!key || !Object.prototype.hasOwnProperty.call(summaryValues, key)) return;
-        if (revealedSummaryKey === key) {
+        if (summaryAmountsRevealed) {
             hideSummaryAmounts();
             return;
         }
@@ -559,8 +559,7 @@ document.querySelectorAll(".summary-reveal-btn").forEach(button => {
         summaryVerifyModal.hidden = false;
         summaryVerifyPassword.value = "";
         summaryVerifyMessage.textContent = "";
-        summaryVerifyDescription.textContent = "Enter your Smart Expense Tracker login password to view your " +
-            (key === "balance" ? "total balance" : key === "income" ? "total income" : "total expenses") + ".";
+        summaryVerifyDescription.textContent = "Enter your Smart Expense Tracker login password to view your balance, income and expenses.";
         window.setTimeout(() => summaryVerifyPassword.focus(), 0);
     });
 });
@@ -586,16 +585,15 @@ summaryVerifyForm.addEventListener("submit", async event => {
             skipAuthExpiryLogout: true
         });
 
-        const key = pendingSummaryKey;
-        hideSummaryAmounts();
         const elements = { balance: balanceElement, income: incomeElement, expense: expenseElement };
-        elements[key].textContent = formatCurrency(summaryValues[key]);
-        revealedSummaryKey = key;
-        const revealButton = document.querySelector(`.summary-reveal-btn[data-summary-key="${key}"]`);
-        if (revealButton) {
-            revealButton.textContent = "Hide amount";
-            revealButton.setAttribute("aria-label", "Hide " + key);
-        }
+        Object.entries(elements).forEach(([key, element]) => {
+            if (element) element.textContent = formatCurrency(summaryValues[key]);
+        });
+        summaryAmountsRevealed = true;
+        document.querySelectorAll(".summary-reveal-btn").forEach(button => {
+            button.textContent = "Hide amounts";
+            button.setAttribute("aria-label", "Hide all financial amounts");
+        });
         closeSummaryVerifyModal();
         summaryRevealTimer = setTimeout(hideSummaryAmounts, 30000);
     } catch (error) {
