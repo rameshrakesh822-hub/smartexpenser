@@ -1300,3 +1300,136 @@ select:focus-visible {
 @media (max-width: 600px) {
     .summary-card { min-height: 188px; }
 }
+
+
+/* SETTINGS MENU + DARK THEME */
+.settings-menu-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+.settings-menu-btn {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid rgba(255,255,255,.28);
+    border-radius: 10px;
+    background: rgba(255,255,255,.10);
+    color: #fff;
+    font-size: 27px;
+    line-height: 1;
+    cursor: pointer;
+}
+.settings-menu-btn:hover { background: rgba(255,255,255,.19); }
+.settings-menu {
+    position: absolute;
+    z-index: 1200;
+    top: calc(100% + 9px);
+    right: 0;
+    width: 218px;
+    padding: 10px;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background: #fff;
+    color: #1e293b;
+    box-shadow: 0 16px 42px rgba(15,23,42,.20);
+}
+.settings-menu-title {
+    padding: 5px 9px 8px;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+.theme-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 10px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: #334155;
+    text-align: left;
+    font-size: 13px;
+    cursor: pointer;
+}
+.theme-option:hover, .theme-option.active { background: #eff6ff; color: #1d4ed8; }
+.theme-check { margin-left: auto; font-weight: 800; }
+html[data-theme="dark"] body {
+    background: #0b1220;
+    color: #e5edf8;
+}
+html[data-theme="dark"] .container { color: #e5edf8; }
+html[data-theme="dark"] .welcome h2,
+html[data-theme="dark"] .summary-card h2,
+html[data-theme="dark"] .panel h3,
+html[data-theme="dark"] .auth-card h2 { color: #f1f5f9; }
+html[data-theme="dark"] .auth-card,
+html[data-theme="dark"] .panel,
+html[data-theme="dark"] .summary-card,
+html[data-theme="dark"] .reminder-panel,
+html[data-theme="dark"] .summary-modal-card {
+    background: #151f32;
+    color: #e5edf8;
+    border-color: #2b3a52;
+    box-shadow: 0 12px 32px rgba(0,0,0,.24);
+}
+html[data-theme="dark"] .auth-card > p,
+html[data-theme="dark"] .welcome p,
+html[data-theme="dark"] .panel-subtitle,
+html[data-theme="dark"] .today,
+html[data-theme="dark"] .summary-card > span,
+html[data-theme="dark"] .comparison-insight { color: #a7b5ca; }
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] .summary-modal-card form input {
+    background: #0d1728;
+    color: #e5edf8;
+    border-color: #34445e;
+}
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder { color: #8190a7; }
+html[data-theme="dark"] table { color: #dce6f4; }
+html[data-theme="dark"] th { background: #1d2a40; color: #dbeafe; }
+html[data-theme="dark"] td { border-color: #2b3a52; }
+html[data-theme="dark"] tr:hover { background: #1b2940; }
+html[data-theme="dark"] .empty,
+html[data-theme="dark"] .reminder-alert-item strong { color: #dbeafe; }
+html[data-theme="dark"] .reminder-alert-item { border-color: #2b3a52; }
+html[data-theme="dark"] .reminder-alert-item span,
+html[data-theme="dark"] .reminder-empty { color: #9fb0c7; }
+html[data-theme="dark"] .reminder-panel-heading { border-color: #2b3a52; }
+html[data-theme="dark"] .reminder-bell,
+html[data-theme="dark"] .summary-reveal-btn,
+html[data-theme="dark"] .refresh-btn {
+    background: #1c2a40;
+    color: #dbeafe;
+    border-color: #3a4b66;
+}
+html[data-theme="dark"] .summary-reveal-btn:hover,
+html[data-theme="dark"] .refresh-btn:hover { background: #263a58; }
+html[data-theme="dark"] .summary-card h2.summary-hidden { color: #9fb0c7; }
+html[data-theme="dark"] .summary-modal-card h3 { color: #f1f5f9; }
+html[data-theme="dark"] .summary-modal-card form label { color: #dbeafe; }
+html[data-theme="dark"] .summary-modal-close { background: #26364e; color: #e2e8f0; }
+html[data-theme="dark"] .settings-menu {
+    background: #151f32;
+    color: #e5edf8;
+    border-color: #34445e;
+}
+html[data-theme="dark"] .settings-menu-title { color: #9fb0c7; }
+html[data-theme="dark"] .theme-option { color: #dbeafe; }
+html[data-theme="dark"] .theme-option:hover,
+html[data-theme="dark"] .theme-option.active { background: #263a58; color: #93c5fd; }
+html[data-theme="dark"] .comparison-chart-wrap { color: #e5edf8; }
+html[data-theme="dark"] footer { color: #9fb0c7; }
+@media (max-width: 600px) {
+    .settings-menu-btn { width: 38px; height: 38px; }
+    .settings-menu { right: 0; top: calc(100% + 7px); }
+}
