@@ -29,9 +29,51 @@ const authToggleBtn = document.getElementById("authToggleBtn");
 
 const forgotPasswordBtn = document.getElementById("forgotPasswordBtn");
 const backToLoginBtn = document.getElementById("backToLoginBtn");
-
 const loggedInUser = document.getElementById("loggedInUser");
+
 const logoutBtn = document.getElementById("logoutBtn");
+const settingsMenuWrap = document.getElementById("settingsMenuWrap");
+const settingsMenuBtn = document.getElementById("settingsMenuBtn");
+const settingsMenu = document.getElementById("settingsMenu");
+const themeOptions = document.querySelectorAll("[data-theme-choice]");
+
+// THEME + SETTINGS MENU
+function applyTheme(theme) {
+    const selectedTheme = theme === "dark" ? "dark" : "light";
+    document.documentElement.dataset.theme = selectedTheme;
+    try { localStorage.setItem("expenseTheme", selectedTheme); } catch (error) {}
+    themeOptions.forEach(option => {
+        const selected = option.dataset.themeChoice === selectedTheme;
+        option.classList.toggle("active", selected);
+        option.setAttribute("aria-pressed", String(selected));
+        const check = option.querySelector(".theme-check");
+        if (check) check.textContent = selected ? "✓" : "";
+    });
+}
+let savedTheme = "light";
+try { savedTheme = localStorage.getItem("expenseTheme") || "light"; } catch (error) {}
+applyTheme(savedTheme);
+
+function closeSettingsMenu() {
+    if (!settingsMenu || !settingsMenuBtn) return;
+    settingsMenu.hidden = true;
+    settingsMenuBtn.setAttribute("aria-expanded", "false");
+}
+settingsMenuBtn?.addEventListener("click", () => {
+    settingsMenu.hidden = !settingsMenu.hidden;
+    settingsMenuBtn.setAttribute("aria-expanded", String(!settingsMenu.hidden));
+});
+themeOptions.forEach(option => option.addEventListener("click", () => {
+    applyTheme(option.dataset.themeChoice);
+    closeSettingsMenu();
+}));
+document.addEventListener("click", event => {
+    if (settingsMenuWrap && !settingsMenuWrap.contains(event.target)) closeSettingsMenu();
+});
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") closeSettingsMenu();
+});
+
 
 const form = document.getElementById("expenseForm");
 const transactionList = document.getElementById("transactionList");
@@ -612,6 +654,7 @@ async function openDashboard() {
     dashboardSection.hidden = false;
 
     logoutBtn.hidden = false;
+    settingsMenuWrap.hidden = false;
     loggedInUser.hidden = false;
 
     loggedInUser.textContent = currentUser
@@ -645,6 +688,8 @@ function logout(reason = "") {
     authSection.hidden = false;
 
     logoutBtn.hidden = true;
+    settingsMenuWrap.hidden = true;
+    closeSettingsMenu();
     loggedInUser.textContent = "";
 
     loginForm.reset();
@@ -667,6 +712,7 @@ async function checkLoginSession() {
         authSection.hidden = false;
         dashboardSection.hidden = true;
         logoutBtn.hidden = true;
+        settingsMenuWrap.hidden = true;
 
         showLoginForm();
         return;
@@ -891,6 +937,7 @@ function startApplication() {
         authSection.hidden = false;
         dashboardSection.hidden = true;
         logoutBtn.hidden = true;
+        settingsMenuWrap.hidden = true;
 
         showResetPasswordForm();
         return;

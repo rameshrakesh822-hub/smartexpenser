@@ -39,6 +39,14 @@
                 Expense Manager
             </span>
             <span id="loggedInUser" class="logged-in-user" hidden></span>
+            <div class="settings-menu-wrap" id="settingsMenuWrap" hidden>
+                <button id="settingsMenuBtn" class="settings-menu-btn" type="button" aria-label="Open settings" aria-expanded="false" aria-controls="settingsMenu">⋮</button>
+                <div id="settingsMenu" class="settings-menu" hidden>
+                    <p class="settings-menu-title">Appearance</p>
+                    <button class="theme-option" type="button" data-theme-choice="light"><span aria-hidden="true">☀️</span> Light Mode <span class="theme-check" aria-hidden="true"></span></button>
+                    <button class="theme-option" type="button" data-theme-choice="dark"><span aria-hidden="true">🌙</span> Dark Mode <span class="theme-check" aria-hidden="true"></span></button>
+                </div>
+            </div>
             <button id="logoutBtn" class="logout-btn" type="button" hidden>
                 Logout
             </button>
@@ -271,21 +279,21 @@
 
             <section class="summary-grid">
                 <div class="summary-card balance-card">
-                    <div class="summary-card-heading"><p>Total Balance</p><span class="summary-lock" aria-hidden="true">🔒</span></div>
+                    <div class="summary-card-heading"><p>Total Balance</p></div>
                     <h2 id="balance" class="summary-hidden" aria-live="polite">••••••</h2>
                     <span>Your available balance</span>
                     <button class="summary-reveal-btn" type="button" data-summary-key="balance">Tap to view</button>
                 </div>
 
                 <div class="summary-card income-card">
-                    <div class="summary-card-heading"><p>Total Income</p><span class="summary-lock" aria-hidden="true">🔒</span></div>
+                    <div class="summary-card-heading"><p>Total Income</p></div>
                     <h2 id="income" class="summary-hidden" aria-live="polite">••••••</h2>
                     <span>Money received</span>
                     <button class="summary-reveal-btn" type="button" data-summary-key="income">Tap to view</button>
                 </div>
 
                 <div class="summary-card expense-card">
-                    <div class="summary-card-heading"><p>Total Expenses</p><span class="summary-lock" aria-hidden="true">🔒</span></div>
+                    <div class="summary-card-heading"><p>Total Expenses</p></div>
                     <h2 id="expense" class="summary-hidden" aria-live="polite">••••••</h2>
                     <span>Money spent</span>
                     <button class="summary-reveal-btn" type="button" data-summary-key="expense">Tap to view</button>
