@@ -1433,3 +1433,43 @@ html[data-theme="dark"] footer { color: #9fb0c7; }
     .settings-menu-btn { width: 38px; height: 38px; }
     .settings-menu { right: 0; top: calc(100% + 7px); }
 }
+
+
+/* Keep the settings control at the far-right of the header. */
+.header-actions { margin-left: auto; }
+.settings-menu-wrap { margin-left: 4px; }
+.settings-menu {
+    top: calc(100% + 12px);
+    right: 0;
+}
+.settings-menu-divider {
+    height: 1px;
+    margin: 7px 4px;
+    background: #e2e8f0;
+}
+.settings-logout-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 10px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: #dc2626;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.settings-logout-btn:hover { background: #fef2f2; }
+html[data-theme="dark"] .settings-menu-divider { background: #34445e; }
+html[data-theme="dark"] .settings-logout-btn { color: #fca5a5; }
+html[data-theme="dark"] .settings-logout-btn:hover { background: #3b2430; }
+@media (max-width: 600px) {
+    .header { align-items: flex-start; }
+    .header-actions { margin-left: auto; gap: 8px; }
+    .settings-menu-wrap { margin-left: 0; }
+    .settings-menu { right: 0; }
+}
