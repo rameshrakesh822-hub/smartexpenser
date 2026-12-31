@@ -415,19 +415,16 @@ async function loadMonthlyComparison() {
         canvas.width = width * ratio; canvas.height = height * ratio; canvas.style.height = height + "px";
         const ctx = canvas.getContext("2d"); ctx.setTransform(ratio,0,0,ratio,0,0); ctx.clearRect(0,0,width,height);
         const max = Math.max(1, ...values.map(v => v.amount)), slot = width / values.length;
-        // Highlight the highest, second-highest and lowest spending months.
-        // Keep the default blue for all other months; skip ranking when there are no expenses.
+        // Highlight spending ranks: highest red, second-highest green, lowest blue.
+        // Other months use a neutral grey so the three key months stand out.
         const ranked = values
             .map((v, index) => ({ index, amount: v.amount }))
             .sort((a, b) => b.amount - a.amount || a.index - b.index);
-        const barColors = values.map(() => "#3b82f6");
+        const barColors = values.map(() => "#94a3b8");
         if (ranked.length && ranked[0].amount > 0) {
             barColors[ranked[0].index] = "#ef4444";
             if (ranked.length > 1) barColors[ranked[1].index] = "#22c55e";
-            const lowest = ranked[ranked.length - 1];
-            if (barColors[lowest.index] === "#3b82f6") {
-                barColors[lowest.index] = "#3b82f6";
-            }
+            if (ranked.length > 2) barColors[ranked[ranked.length - 1].index] = "#3b82f6";
         }
         values.forEach((v,i) => {
             const bh = v.amount / max * 170, bw = Math.min(38,slot * .58), x = i*slot+(slot-bw)/2, y = 185-bh;
