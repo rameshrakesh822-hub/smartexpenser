@@ -1491,3 +1491,44 @@ html[data-theme="dark"] .settings-logout-btn:hover { background: #3b2430; }
         appearance: none;
     }
 }
+
+
+/* Keep the reminder bell beside the Dashboard heading on mobile. */
+@media (max-width: 600px) {
+    .welcome {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .welcome > div:first-child {
+        flex: 1 1 auto;
+        width: auto;
+        min-width: 0;
+    }
+
+    .dashboard-tools {
+        flex: 0 0 auto;
+        width: auto;
+        min-width: 0;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .dashboard-tools .today {
+        display: none;
+    }
+
+    .reminder-alert-wrap {
+        flex: 0 0 auto;
+    }
+
+    .reminder-panel {
+        left: auto;
+        right: 0;
+        width: min(340px, calc(100vw - 24px));
+        max-width: calc(100vw - 24px);
+    }
+}
