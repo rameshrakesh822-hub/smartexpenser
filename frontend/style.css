@@ -1532,3 +1532,50 @@ html[data-theme="dark"] .settings-logout-btn:hover { background: #3b2430; }
         max-width: calc(100vw - 24px);
     }
 }
+
+
+/* MESSAGE-STYLE PAYMENT REMINDER INDICATOR */
+.reminder-bell {
+    display: grid;
+    place-items: center;
+    color: #475569;
+    font-size: 0;
+    transition: border-color .2s ease, background .2s ease, color .2s ease;
+}
+.reminder-message-icon {
+    display: block;
+    width: 23px;
+    height: 23px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.reminder-bell.has-alerts {
+    border-color: #fecaca;
+    color: #dc2626;
+    animation: reminder-message-pulse 1.5s ease-in-out infinite;
+}
+.reminder-bell.has-alerts .reminder-message-icon {
+    animation: reminder-message-wiggle 1.5s ease-in-out infinite;
+}
+@keyframes reminder-message-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    50% { box-shadow: 0 0 0 5px rgba(220, 38, 38, .10); }
+}
+@keyframes reminder-message-wiggle {
+    0%, 82%, 100% { transform: rotate(0); }
+    86% { transform: rotate(-8deg); }
+    90% { transform: rotate(8deg); }
+    94% { transform: rotate(-5deg); }
+    98% { transform: rotate(0); }
+}
+html[data-theme="dark"] .reminder-bell.has-alerts {
+    border-color: #7f1d1d;
+    color: #f87171;
+}
+@media (prefers-reduced-motion: reduce) {
+    .reminder-bell.has-alerts,
+    .reminder-bell.has-alerts .reminder-message-icon { animation: none; }
+}
