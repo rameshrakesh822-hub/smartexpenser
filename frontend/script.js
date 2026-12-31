@@ -526,6 +526,8 @@ async function loadReminderAlerts() {
 
         badge.textContent = String(alerts.length);
         badge.hidden = alerts.length === 0;
+        reminderBell?.classList.toggle("has-alerts", alerts.length > 0);
+        reminderBell?.setAttribute("aria-label", alerts.length > 0 ? `Payment reminders: ${alerts.length} due or overdue` : "Payment reminders: no due alerts");
         list.replaceChildren();
 
         if (!alerts.length) {
