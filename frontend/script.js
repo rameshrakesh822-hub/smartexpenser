@@ -29,6 +29,7 @@ const authToggleBtn = document.getElementById("authToggleBtn");
 
 const forgotPasswordBtn = document.getElementById("forgotPasswordBtn");
 const backToLoginBtn = document.getElementById("backToLoginBtn");
+const loggedInUser = document.getElementById("loggedInUser");
 
 const logoutBtn = document.getElementById("logoutBtn");
 const settingsMenuWrap = document.getElementById("settingsMenuWrap");
