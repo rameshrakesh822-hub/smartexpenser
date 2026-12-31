@@ -14,11 +14,36 @@
             padding: 20px;
         }
         main { max-width: 760px; margin: auto; }
+        .page-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin: 4px 0 20px;
+        }
+        .back-button {
+            display: inline-flex;
+            flex: 0 0 42px;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            color: #334155;
+            background: #fff;
+            border: 1px solid #dbe3ef;
+            border-radius: 12px;
+            text-decoration: none;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, .05);
+            transition: background .2s ease, transform .2s ease;
+        }
+        .back-button:hover { background: #eff6ff; transform: translateX(-2px); }
+        .back-button svg { width: 20px; height: 20px; }
+        h1 { margin: 0; font-size: 26px; line-height: 1.25; }
         section {
             background: white;
             border-radius: 14px;
             padding: 20px;
             margin: 18px 0;
+            box-shadow: 0 4px 15px rgba(15, 23, 42, .04);
         }
         label { display: block; margin: 12px 0; }
         input, select, button {
@@ -35,16 +60,31 @@
             cursor: pointer;
             border: none;
         }
-        button:disabled { opacity: .6; }
-        a { color: #2563eb; }
+        button:disabled { opacity: .55; cursor: not-allowed; }
         .item { border-bottom: 1px solid #e2e8f0; padding: 14px 0; }
-        .item button { width: auto; }
+        .item:last-child { border-bottom: 0; }
+        .item button { width: auto; min-width: 145px; }
+        .item button:disabled { background: #94a3b8; }
+        .item-status { color: #64748b; font-size: 13px; }
         #message { white-space: pre-wrap; line-height: 1.5; }
+        #message.success {
+            padding: 12px 14px;
+            color: #166534;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 9px;
+        }
+        #message.error {
+            padding: 12px 14px;
+            color: #b91c1c;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 9px;
+        }
         @media (max-width: 600px) {
             body { padding: 14px; }
             main { width: 100%; }
-            h1 { font-size: 25px; line-height: 1.25; overflow-wrap: anywhere; }
-            h2 { font-size: 19px; line-height: 1.3; }
+            h1 { font-size: 22px; }
             section { padding: 16px; margin: 14px 0; border-radius: 12px; }
             input, select, button { width: 100%; min-width: 0; min-height: 44px; font-size: 16px; }
             .item { overflow-wrap: anywhere; }
@@ -53,14 +93,22 @@
         @media (max-width: 360px) {
             body { padding: 10px; }
             section { padding: 14px; }
-            h1 { font-size: 22px; }
+            h1 { font-size: 20px; }
         }
     </style>
 </head>
 <body>
 <main>
-    <a href="/">← Back to expense tracker</a>
-    <h1>Payment Reminder Center</h1>
+    <header class="page-header">
+        <a class="back-button" href="/" aria-label="Back to expense tracker" title="Back to expense tracker">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 12H5"></path>
+                <path d="m12 19-7-7 7-7"></path>
+            </svg>
+        </a>
+        <h1>Payment Reminder Center</h1>
+    </header>
     <section>
         <h2>Add reminder</h2>
         <form id="reminderForm">
@@ -83,7 +131,7 @@
             </label>
             <button type="submit">Add reminder</button>
         </form>
-        <p id="message" role="status"></p>
+        <p id="message" role="status" aria-live="polite"></p>
     </section>
     <section>
         <h2>Payment reminders</h2>
@@ -95,6 +143,18 @@
     const form = document.getElementById("reminderForm");
     const list = document.getElementById("reminderList");
     const message = document.getElementById("message");
+
+    function getTodayDate() {
+        const today = new Date();
+        return today.getFullYear() + "-" +
+            String(today.getMonth() + 1).padStart(2, "0") + "-" +
+            String(today.getDate()).padStart(2, "0");
+    }
+
+    function showMessage(text, type) {
+        message.textContent = text;
+        message.className = type || "";
+    }
 
     async function request(path = "", options = {}) {
         const token = sessionStorage.getItem("expenseToken");
@@ -128,21 +188,37 @@
                 details.textContent =
                     `₹${row.amount} · ${date} · ${row.status} · ${row.recurrence}`;
                 item.append(title, details);
+
                 if (!row.paid_at) {
                     const button = document.createElement("button");
-                    button.textContent = "Mark paid";
+                    const isDue = date <= getTodayDate();
+                    button.textContent = isDue ? "Mark as Paid" : "Available on due date";
+                    button.disabled = !isDue;
+                    if (!isDue) {
+                        button.title = "You can mark this bill as paid on or after its due date.";
+                    }
                     button.onclick = async () => {
                         button.disabled = true;
                         try {
-                            await request(`/${row.id}/paid`, { method: "PATCH" });
-                            message.textContent = "Marked as paid.";
+                            const result = await request(`/${row.id}/paid`, { method: "PATCH" });
+                            const paidName = result.payment_name || row.payment_name;
+                            let successText = `Successfully paid ${paidName}.`;
+                            if (result.next_due_date) {
+                                successText += ` Next due date: ${String(result.next_due_date).slice(0, 10)}.`;
+                            }
+                            showMessage(successText, "success");
                             await loadReminders();
                         } catch (error) {
-                            message.textContent = error.message;
+                            showMessage(error.message, "error");
                             button.disabled = false;
                         }
                     };
                     item.append(button);
+                } else {
+                    const paidLabel = document.createElement("p");
+                    paidLabel.className = "item-status";
+                    paidLabel.textContent = "Successfully paid";
+                    item.append(paidLabel);
                 }
                 list.append(item);
             });
@@ -153,16 +229,16 @@
 
     form.addEventListener("submit", async event => {
         event.preventDefault();
-        const button = form.querySelector("button");
+        const button = form.querySelector('button[type="submit"]');
         button.disabled = true;
         try {
             const data = Object.fromEntries(new FormData(form));
             await request("", { method: "POST", body: JSON.stringify(data) });
             form.reset();
-            message.textContent = "Reminder added.";
+            showMessage("Reminder added successfully.", "success");
             await loadReminders();
         } catch (error) {
-            message.textContent = error.message;
+            showMessage(error.message, "error");
         } finally {
             button.disabled = false;
         }
