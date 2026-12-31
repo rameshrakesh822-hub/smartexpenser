@@ -81,6 +81,33 @@
             border: 1px solid #fecaca;
             border-radius: 9px;
         }
+        .item-top { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+        .item-main { min-width:0; flex:1; }
+        .item-main p { overflow-wrap:anywhere; }
+        .item-actions { position:relative; flex:0 0 auto; }
+        .more-button { width:40px !important; min-width:40px !important; height:40px; padding:0; margin:0; border:1px solid #dbe3ef; border-radius:10px; background:#fff; color:#334155; font-size:23px; line-height:1; }
+        .more-button:hover,.more-button[aria-expanded="true"] { background:#eff6ff; }
+        .action-menu { position:absolute; z-index:5; top:44px; right:0; width:142px; padding:6px; background:#fff; border:1px solid #e2e8f0; border-radius:10px; box-shadow:0 10px 28px rgba(15,23,42,.14); }
+        .action-menu[hidden] { display:none; }
+        .action-menu button { display:block; width:100% !important; min-width:0 !important; margin:0; padding:10px 12px; border-radius:7px; background:#fff; color:#334155; text-align:left; font-size:14px; }
+        .action-menu button:hover { background:#f1f5f9; }
+        .action-menu .delete-action { color:#dc2626; }
+        .item .paid-action { width:auto; min-width:145px; }
+        .modal-backdrop { position:fixed; inset:0; z-index:30; display:flex; align-items:center; justify-content:center; padding:18px; background:rgba(15,23,42,.48); }
+        .modal-backdrop[hidden] { display:none; }
+        .edit-modal { width:min(100%,460px); max-height:calc(100vh - 36px); overflow:auto; padding:22px; background:#fff; border-radius:16px; box-shadow:0 20px 60px rgba(15,23,42,.25); }
+        .edit-modal h2 { margin:0 0 14px; font-size:21px; }
+        .modal-actions { display:flex; gap:10px; margin-top:18px; }
+        .modal-actions button { flex:1; margin:0; }
+        .cancel-button { background:#e2e8f0; color:#334155; }
+        @media (max-width:600px) {
+            .item-top { gap:8px; }
+            .item-main { overflow-wrap:anywhere; }
+            .more-button { width:42px !important; min-width:42px !important; min-height:42px; margin:0 !important; }
+            .item .paid-action { width:100%; min-width:0; }
+            .edit-modal { padding:18px; }
+            .modal-actions { flex-direction:column-reverse; }
+        }
         @media (max-width: 600px) {
             body { padding: 14px; }
             main { width: 100%; }
@@ -137,6 +164,21 @@
         <h2>Payment reminders</h2>
         <div id="reminderList"></div>
     </section>
+    <div class="modal-backdrop" id="editModal" hidden>
+        <div class="edit-modal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+            <h2 id="editTitle">Edit reminder</h2>
+            <form id="editForm">
+                <label>Payment name<input name="payment_name" required maxlength="150"></label>
+                <label>Amount (₹)<input name="amount" type="number" min="0.01" max="9999999999.99" step="0.01" required></label>
+                <label>Due date<input name="due_date" type="date" required></label>
+                <label>Frequency<select name="recurrence"><option value="once">Once</option><option value="monthly">Monthly</option></select></label>
+                <div class="modal-actions">
+                    <button type="button" class="cancel-button" id="cancelEdit">Cancel</button>
+                    <button type="submit" id="saveEdit">Save changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
 </main>
 <script>
     const api = "/api/payment-reminders";
@@ -173,6 +215,45 @@
         return data;
     }
 
+    let editingReminderId = null;
+
+    function closeActionMenus(except) {
+        document.querySelectorAll(".action-menu").forEach(menu => {
+            if (menu !== except) {
+                menu.hidden = true;
+                menu.previousElementSibling.setAttribute("aria-expanded", "false");
+            }
+        });
+    }
+
+    function openEditModal(row) {
+        editingReminderId = row.id;
+        const editForm = document.getElementById("editForm");
+        editForm.elements.payment_name.value = row.payment_name;
+        editForm.elements.amount.value = row.amount;
+        editForm.elements.due_date.value = String(row.due_date).slice(0, 10);
+        editForm.elements.recurrence.value = row.recurrence;
+        document.getElementById("editModal").hidden = false;
+        closeActionMenus();
+        editForm.elements.payment_name.focus();
+    }
+
+    function closeEditModal() {
+        document.getElementById("editModal").hidden = true;
+        editingReminderId = null;
+    }
+
+    document.getElementById("cancelEdit").addEventListener("click", closeEditModal);
+    document.getElementById("editModal").addEventListener("click", event => {
+        if (event.target.id === "editModal") closeEditModal();
+    });
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            closeEditModal();
+            closeActionMenus();
+        }
+    });
+
     async function loadReminders() {
         try {
             const rows = await request();
@@ -181,31 +262,75 @@
             rows.forEach(row => {
                 const item = document.createElement("div");
                 item.className = "item";
+                const top = document.createElement("div");
+                top.className = "item-top";
+                const main = document.createElement("div");
+                main.className = "item-main";
                 const title = document.createElement("strong");
                 title.textContent = row.payment_name;
                 const details = document.createElement("p");
                 const date = String(row.due_date).slice(0, 10);
-                details.textContent =
-                    `₹${row.amount} · ${date} · ${row.status} · ${row.recurrence}`;
-                item.append(title, details);
+                details.textContent = `₹${row.amount} · ${date} · ${row.status} · ${row.recurrence}`;
+                main.append(title, details);
+
+                const actions = document.createElement("div");
+                actions.className = "item-actions";
+                const more = document.createElement("button");
+                more.type = "button";
+                more.className = "more-button";
+                more.textContent = "⋮";
+                more.setAttribute("aria-label", "Reminder actions");
+                more.setAttribute("aria-expanded", "false");
+                const menu = document.createElement("div");
+                menu.className = "action-menu";
+                menu.hidden = true;
+                more.onclick = () => {
+                    const opening = menu.hidden;
+                    closeActionMenus(menu);
+                    menu.hidden = !opening;
+                    more.setAttribute("aria-expanded", String(opening));
+                };
+
+                const edit = document.createElement("button");
+                edit.type = "button";
+                edit.textContent = "Edit";
+                edit.onclick = () => openEditModal(row);
+                const remove = document.createElement("button");
+                remove.type = "button";
+                remove.textContent = "Delete";
+                remove.className = "delete-action";
+                remove.onclick = async () => {
+                    closeActionMenus();
+                    if (!window.confirm(`Delete the reminder for "${row.payment_name}"?`)) return;
+                    remove.disabled = true;
+                    try {
+                        await request(`/${row.id}`, { method: "DELETE" });
+                        showMessage(`"${row.payment_name}" reminder deleted.`, "success");
+                        await loadReminders();
+                    } catch (error) {
+                        showMessage(error.message, "error");
+                        remove.disabled = false;
+                    }
+                };
+                menu.append(edit, remove);
+                actions.append(more, menu);
+                top.append(main, actions);
+                item.append(top);
 
                 if (!row.paid_at) {
                     const button = document.createElement("button");
+                    button.className = "paid-action";
                     const isDue = date <= getTodayDate();
                     button.textContent = isDue ? "Mark as Paid" : "Available on due date";
                     button.disabled = !isDue;
-                    if (!isDue) {
-                        button.title = "You can mark this bill as paid on or after its due date.";
-                    }
+                    if (!isDue) button.title = "You can mark this bill as paid on or after its due date.";
                     button.onclick = async () => {
                         button.disabled = true;
                         try {
                             const result = await request(`/${row.id}/paid`, { method: "PATCH" });
                             const paidName = result.payment_name || row.payment_name;
                             let successText = `Successfully paid ${paidName}.`;
-                            if (result.next_due_date) {
-                                successText += ` Next due date: ${String(result.next_due_date).slice(0, 10)}.`;
-                            }
+                            if (result.next_due_date) successText += ` Next due date: ${String(result.next_due_date).slice(0, 10)}.`;
                             showMessage(successText, "success");
                             await loadReminders();
                         } catch (error) {
@@ -226,6 +351,24 @@
             list.textContent = error.message;
         }
     }
+
+    document.getElementById("editForm").addEventListener("submit", async event => {
+        event.preventDefault();
+        if (!editingReminderId) return;
+        const saveButton = document.getElementById("saveEdit");
+        saveButton.disabled = true;
+        try {
+            const data = Object.fromEntries(new FormData(event.currentTarget));
+            await request(`/${editingReminderId}`, { method: "PATCH", body: JSON.stringify(data) });
+            closeEditModal();
+            showMessage("Reminder updated successfully.", "success");
+            await loadReminders();
+        } catch (error) {
+            showMessage(error.message, "error");
+        } finally {
+            saveButton.disabled = false;
+        }
+    });
 
     form.addEventListener("submit", async event => {
         event.preventDefault();
