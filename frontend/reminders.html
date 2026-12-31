@@ -122,6 +122,41 @@
             section { padding: 14px; }
             h1 { font-size: 20px; }
         }
+
+        /* Shared Light/Dark theme preference from the main dashboard */
+        body[data-theme="dark"] { background:#0b1220; color:#e5edf8; }
+        body[data-theme="dark"] section,
+        body[data-theme="dark"] .edit-modal {
+            background:#151f32; color:#e5edf8; border:1px solid #2b3a52;
+            box-shadow:0 12px 32px rgba(0,0,0,.24);
+        }
+        body[data-theme="dark"] h1,
+        body[data-theme="dark"] h2,
+        body[data-theme="dark"] strong { color:#f1f5f9; }
+        body[data-theme="dark"] input,
+        body[data-theme="dark"] select {
+            background:#0d1728; color:#e5edf8; border-color:#34445e;
+            color-scheme:dark;
+        }
+        body[data-theme="dark"] .back-button,
+        body[data-theme="dark"] .more-button {
+            background:#1c2a40; color:#dbeafe; border-color:#3a4b66;
+        }
+        body[data-theme="dark"] .back-button:hover,
+        body[data-theme="dark"] .more-button:hover,
+        body[data-theme="dark"] .more-button[aria-expanded="true"] { background:#263a58; }
+        body[data-theme="dark"] .item { border-color:#2b3a52; }
+        body[data-theme="dark"] .item-status { color:#a7b5ca; }
+        body[data-theme="dark"] .action-menu {
+            background:#151f32; border-color:#34445e;
+            box-shadow:0 10px 28px rgba(0,0,0,.35);
+        }
+        body[data-theme="dark"] .action-menu button { background:transparent; color:#dbeafe; }
+        body[data-theme="dark"] .action-menu button:hover { background:#263a58; }
+        body[data-theme="dark"] .action-menu .delete-action { color:#fca5a5; }
+        body[data-theme="dark"] .cancel-button { background:#334155; color:#e2e8f0; }
+        body[data-theme="dark"] #message.success { color:#86efac; background:#123322; border-color:#166534; }
+        body[data-theme="dark"] #message.error { color:#fca5a5; background:#3b1720; border-color:#7f1d1d; }
     </style>
 </head>
 <body>
@@ -388,6 +423,19 @@
     });
 
     loadReminders();
+
+    // Reuse the theme selected on the main dashboard.
+    (function syncDashboardTheme() {
+        function applySavedTheme() {
+            let theme = "light";
+            try { theme = localStorage.getItem("expenseTheme") || "light"; } catch (error) {}
+            document.body.dataset.theme = theme === "dark" ? "dark" : "light";
+        }
+        applySavedTheme();
+        window.addEventListener("storage", event => {
+            if (event.key === "expenseTheme") applySavedTheme();
+        });
+    })();
 </script>
 </body>
 </html>
