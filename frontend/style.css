@@ -1656,3 +1656,67 @@ html[data-theme="dark"] .reminder-bell.has-alerts {
         font-size: 9px;
     }
 }
+
+
+/* SAFE-TO-SPEND METER */
+.safe-spend-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin: 18px 0 24px;
+    padding: 20px 22px;
+    border: 1px solid #bfdbfe;
+    border-radius: 16px;
+    background: linear-gradient(120deg, #eff6ff, #f8fafc);
+    color: #172554;
+}
+.safe-spend-eyebrow { color: #2563eb; font-size: 10px; font-weight: 800; letter-spacing: .12em; }
+.safe-spend-copy h3 { margin: 5px 0; font-size: 18px; }
+.safe-spend-copy p { margin: 0; color: #64748b; font-size: 12px; line-height: 1.5; }
+.safe-spend-value { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+.safe-spend-value strong { color: #15803d; font-size: clamp(21px, 3vw, 30px); }
+.safe-spend-value span { color: #64748b; font-size: 11px; text-align: right; }
+html[data-theme="dark"] .safe-spend-card { background: linear-gradient(120deg, #142b46, #172337); border-color: #315277; color: #e5edf8; }
+html[data-theme="dark"] .safe-spend-copy p, html[data-theme="dark"] .safe-spend-value span { color: #a7b5ca; }
+html[data-theme="dark"] .safe-spend-value strong { color: #86efac; }
+
+/* MULTI-ACCOUNT MENU AND DIALOG */
+.settings-action-btn {
+    display: flex; align-items: center; width: 100%; min-height: 40px;
+    padding: 9px 10px; border: 0; border-radius: 9px; background: transparent;
+    color: #334155; text-align: left; font-size: 13px; cursor: pointer;
+}
+.settings-action-btn:hover { background: #eff6ff; color: #1d4ed8; }
+html[data-theme="dark"] .settings-action-btn { color: #dbeafe; }
+html[data-theme="dark"] .settings-action-btn:hover { background: #263a58; color: #93c5fd; }
+.account-modal { position: fixed; inset: 0; z-index: 1400; display: grid; place-items: center; padding: 18px; }
+.account-modal-backdrop { position: absolute; inset: 0; background: rgba(15,23,42,.62); backdrop-filter: blur(3px); }
+.account-modal-card {
+    position: relative; z-index: 1; width: min(100%, 430px); max-height: min(86vh, 620px);
+    overflow-y: auto; padding: 27px 24px; border: 1px solid #e2e8f0; border-radius: 17px;
+    background: #fff; color: #1e293b; box-shadow: 0 24px 70px rgba(15,23,42,.28);
+}
+.account-modal-card h3 { margin: 0 38px 7px 0; font-size: 20px; }
+.account-modal-card > p { color: #64748b; font-size: 12px; line-height: 1.5; }
+.account-modal-card form label { display: block; margin: 15px 0 6px; font-size: 12px; font-weight: 700; }
+.account-modal-card form input { width: 100%; min-height: 45px; box-sizing: border-box; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 9px; font-size: 16px; }
+.account-modal-card form button[type="submit"] { width: 100%; min-height: 45px; margin-top: 12px; border: 0; border-radius: 9px; background: #1d4ed8; color: white; font-weight: 700; cursor: pointer; }
+.account-modal-card form button:disabled { opacity: .6; }
+.account-modal-message { min-height: 18px; color: #dc2626; font-size: 12px; }
+.saved-account-row { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid #e2e8f0; }
+.saved-account-info { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 3px; }
+.saved-account-info strong { font-size: 13px; }
+.saved-account-info span { overflow-wrap: anywhere; color: #64748b; font-size: 11px; }
+.saved-account-button, .saved-account-remove { padding: 7px 10px; border: 1px solid #bfdbfe; border-radius: 8px; background: #eff6ff; color: #1d4ed8; font-size: 11px; font-weight: 700; cursor: pointer; }
+.saved-account-remove { border-color: #fecaca; background: #fef2f2; color: #dc2626; }
+.saved-account-active { color: #15803d; font-size: 11px; font-weight: 700; }
+html[data-theme="dark"] .account-modal-card { background: #151f32; color: #e5edf8; border-color: #34445e; }
+html[data-theme="dark"] .account-modal-card > p, html[data-theme="dark"] .saved-account-info span { color: #a7b5ca; }
+html[data-theme="dark"] .saved-account-row { border-color: #34445e; }
+@media (max-width: 600px) {
+    .safe-spend-card { align-items: flex-start; flex-direction: column; gap: 12px; padding: 16px; }
+    .safe-spend-value { align-items: flex-start; }
+    .safe-spend-value span { text-align: left; }
+    .account-modal-card { padding: 25px 18px; }
+}

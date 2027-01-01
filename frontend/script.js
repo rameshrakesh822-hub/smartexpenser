@@ -7,6 +7,7 @@ let currentUser = null;
 let resetToken = null;
 let reminderRefreshTimer = null;
 let summaryValues = { balance: 0, income: 0, expense: 0 };
+let safeSpendValue = 0;
 let pendingSummaryKey = null;
 let summaryAmountsRevealed = false;
 let summaryRevealTimer = null;
@@ -71,7 +72,161 @@ document.addEventListener("click", event => {
     if (settingsMenuWrap && !settingsMenuWrap.contains(event.target)) closeSettingsMenu();
 });
 document.addEventListener("keydown", event => {
-    if (event.key === "Escape") closeSettingsMenu();
+    if (event.key === "Escape") {
+        closeSettingsMenu();
+        closeAccountModal();
+    }
+});
+
+// Keep up to three authenticated accounts in this browser tab. Passwords are never stored.
+const ACCOUNT_STORE_KEY = "expenseSavedAccounts";
+let savedAccounts = [];
+try { savedAccounts = JSON.parse(sessionStorage.getItem(ACCOUNT_STORE_KEY) || "[]"); } catch (error) { savedAccounts = []; }
+const accountModal = document.getElementById("accountModal");
+const addAccountForm = document.getElementById("addAccountForm");
+const accountList = document.getElementById("accountList");
+const accountModalTitle = document.getElementById("accountModalTitle");
+const accountModalDescription = document.getElementById("accountModalDescription");
+const accountModalMessage = document.getElementById("accountModalMessage");
+const addAccountBtn = document.getElementById("addAccountBtn");
+const switchAccountBtn = document.getElementById("switchAccountBtn");
+const manageAccountsBtn = document.getElementById("manageAccountsBtn");
+
+function saveAccounts() {
+    try { sessionStorage.setItem(ACCOUNT_STORE_KEY, JSON.stringify(savedAccounts.slice(0, 3))); } catch (error) {}
+}
+function syncCurrentAccount() {
+    if (!authToken || !currentUser) return;
+    savedAccounts = savedAccounts.filter(account => account.email !== currentUser.email);
+    savedAccounts.unshift({ id: currentUser.id, name: currentUser.name, email: currentUser.email, token: authToken });
+    savedAccounts = savedAccounts.slice(0, 3);
+    saveAccounts();
+}
+function closeAccountModal() {
+    if (accountModal) accountModal.hidden = true;
+    if (addAccountForm) addAccountForm.hidden = false;
+    if (accountList) accountList.hidden = true;
+    if (accountModalMessage) accountModalMessage.textContent = "";
+}
+function showAccountModal(mode) {
+    closeSettingsMenu();
+    if (!accountModal) return;
+    accountModal.hidden = false;
+    addAccountForm.hidden = mode !== "add";
+    accountList.hidden = mode === "add";
+    accountModalTitle.textContent = mode === "add" ? "Add another account" : (mode === "switch" ? "Switch account" : "Manage accounts");
+    accountModalDescription.textContent = mode === "add" ? "Sign in to add an account. Maximum 3 accounts on this device." : "Choose an account or remove one from this device.";
+    if (mode !== "add") renderAccountList(mode);
+}
+function renderAccountList(mode) {
+    accountList.replaceChildren();
+    if (!savedAccounts.length) {
+        accountList.textContent = "No saved accounts yet.";
+        return;
+    }
+    savedAccounts.forEach(account => {
+        const row = document.createElement("div");
+        row.className = "saved-account-row";
+        const info = document.createElement("div");
+        info.className = "saved-account-info";
+        const name = document.createElement("strong");
+        name.textContent = account.name || account.email;
+        const email = document.createElement("span");
+        email.textContent = account.email;
+        info.append(name, email);
+        row.appendChild(info);
+        if (account.email === currentUser?.email) {
+            const active = document.createElement("span");
+            active.className = "saved-account-active";
+            active.textContent = "Current";
+            row.appendChild(active);
+        } else if (mode === "switch") {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "saved-account-button";
+            button.textContent = "Switch";
+            button.addEventListener("click", () => switchToSavedAccount(account));
+            row.appendChild(button);
+        }
+        if (mode === "manage") {
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "saved-account-remove";
+            remove.textContent = "Remove";
+            remove.addEventListener("click", () => {
+                if (!confirm("Remove this account from this device? The account and its data will not be deleted.")) return;
+                savedAccounts = savedAccounts.filter(item => item.email !== account.email);
+                saveAccounts();
+                renderAccountList(mode);
+            });
+            row.appendChild(remove);
+        }
+        accountList.appendChild(row);
+    });
+}
+async function switchToSavedAccount(account) {
+    accountModalMessage.textContent = "Switching account...";
+    const previousToken = authToken;
+    authToken = account.token;
+    try {
+        const result = await apiRequest(`${AUTH_URL}/me`, { skipAuthExpiryLogout: true });
+        currentUser = result.user;
+        authToken = account.token;
+        sessionStorage.setItem("expenseToken", authToken);
+        syncCurrentAccount();
+        closeAccountModal();
+        await openDashboard();
+    } catch (error) {
+        authToken = previousToken;
+        savedAccounts = savedAccounts.filter(item => item.email !== account.email);
+        saveAccounts();
+        accountModalMessage.textContent = "This saved session has expired. Please add the account again.";
+        renderAccountList("switch");
+    }
+}
+addAccountBtn?.addEventListener("click", () => {
+    if (savedAccounts.length >= 3) {
+        showAccountModal("manage");
+        accountModalMessage.textContent = "Maximum 3 accounts reached. Remove one to add another.";
+        return;
+    }
+    showAccountModal("add");
+});
+switchAccountBtn?.addEventListener("click", () => showAccountModal("switch"));
+manageAccountsBtn?.addEventListener("click", () => showAccountModal("manage"));
+accountModal?.querySelectorAll("[data-account-close]").forEach(el => el.addEventListener("click", closeAccountModal));
+addAccountForm?.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (savedAccounts.length >= 3) {
+        accountModalMessage.textContent = "Maximum 3 accounts allowed on this device.";
+        return;
+    }
+    const email = document.getElementById("addAccountEmail").value.trim();
+    const password = document.getElementById("addAccountPassword").value;
+    const submit = document.getElementById("addAccountSubmit");
+    submit.disabled = true;
+    submit.textContent = "Checking...";
+    accountModalMessage.textContent = "";
+    try {
+        const response = await fetch(`${AUTH_URL}/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password })
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.message || "Unable to add account.");
+        if (savedAccounts.some(account => account.email === result.user.email)) throw new Error("This account is already added.");
+        savedAccounts.push({ id: result.user.id, name: result.user.name, email: result.user.email, token: result.token });
+        saveAccounts();
+        addAccountForm.reset();
+        closeAccountModal();
+        showAccountModal("manage");
+    } catch (error) {
+        accountModalMessage.textContent = error.message;
+    } finally {
+        submit.disabled = false;
+        submit.textContent = "Add Account";
+    }
 });
 
 
@@ -386,6 +541,7 @@ registerForm.addEventListener("submit", async (event) => {
         sessionStorage.setItem("expenseToken", authToken);
 
         currentUser = result.user;
+        syncCurrentAccount();
 
         registerForm.reset();
 
@@ -579,6 +735,11 @@ function hideSummaryAmounts() {
             element.classList.add("summary-hidden");
         }
     });
+    const safeSpendElement = document.getElementById("safeSpendAmount");
+    if (safeSpendElement) {
+        safeSpendElement.textContent = "••••••";
+        safeSpendElement.classList.add("summary-hidden");
+    }
     document.querySelectorAll(".summary-reveal-btn").forEach(button => {
         button.textContent = "Tap to view";
         button.setAttribute("aria-label", "Verify password to view " + button.dataset.summaryKey);
@@ -639,6 +800,11 @@ summaryVerifyForm.addEventListener("submit", async event => {
                 element.classList.remove("summary-hidden");
             }
         });
+        const safeSpendElement = document.getElementById("safeSpendAmount");
+        if (safeSpendElement) {
+            safeSpendElement.textContent = formatCurrency(safeSpendValue);
+            safeSpendElement.classList.remove("summary-hidden");
+        }
         summaryAmountsRevealed = true;
         document.querySelectorAll(".summary-reveal-btn").forEach(button => {
             button.textContent = "Hide amounts";
@@ -656,6 +822,35 @@ summaryVerifyForm.addEventListener("submit", async event => {
     }
 });
 
+// Safe-to-Spend = current balance minus unpaid reminders due in the next 30 days.
+async function loadSafeToSpend() {
+    const amountEl = document.getElementById("safeSpendAmount");
+    const billsEl = document.getElementById("safeSpendBills");
+    const descriptionEl = document.getElementById("safeSpendDescription");
+    if (!amountEl || !authToken) return;
+    try {
+        const reminders = await apiRequest("/api/payment-reminders");
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const end = new Date(today);
+        end.setDate(end.getDate() + 30);
+        const upcoming = (Array.isArray(reminders) ? reminders : []).filter(item => {
+            if (item.paid_at) return false;
+            const due = new Date(String(item.due_date).slice(0, 10) + "T00:00:00");
+            return due >= today && due <= end;
+        });
+        const reservedBills = upcoming.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+        safeSpendValue = Math.max(0, Number(summaryValues.balance || 0) - reservedBills);
+        amountEl.textContent = "••••••";
+        amountEl.classList.add("summary-hidden");
+        billsEl.textContent = "Upcoming bills (30 days): " + formatCurrency(reservedBills);
+        descriptionEl.textContent = "Estimated balance after setting aside unpaid bills due in the next 30 days.";
+    } catch (error) {
+        amountEl.textContent = "Unavailable";
+        billsEl.textContent = "Unable to load upcoming bills";
+    }
+}
+
 // OPEN DASHBOARD
 async function openDashboard() {
     authSection.hidden = true;
@@ -671,9 +866,13 @@ async function openDashboard() {
 
     await loadTransactions();
     await loadReminderAlerts();
+    await loadSafeToSpend();
     await loadMonthlyComparison();
     if (reminderRefreshTimer) clearInterval(reminderRefreshTimer);
-    reminderRefreshTimer = setInterval(loadReminderAlerts, 60000);
+    reminderRefreshTimer = setInterval(() => {
+        loadReminderAlerts();
+        loadSafeToSpend();
+    }, 60000);
 }
 
 
@@ -687,10 +886,15 @@ function logout(reason = "") {
     if (reminderPanel) reminderPanel.hidden = true;
     hideSummaryAmounts();
     closeSummaryVerifyModal();
+    const loggedOutEmail = currentUser?.email;
     authToken = null;
     currentUser = null;
 
     sessionStorage.removeItem("expenseToken");
+    if (loggedOutEmail) {
+        savedAccounts = savedAccounts.filter(account => account.email !== loggedOutEmail);
+        saveAccounts();
+    }
 
     dashboardSection.hidden = true;
     authSection.hidden = false;
@@ -730,6 +934,7 @@ async function checkLoginSession() {
         const result = await apiRequest(`${AUTH_URL}/me`);
 
         currentUser = result.user;
+        syncCurrentAccount();
 
         await openDashboard();
 

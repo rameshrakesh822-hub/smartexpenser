@@ -46,6 +46,10 @@
                     <button class="theme-option" type="button" data-theme-choice="light">Light Mode <span class="theme-check" aria-hidden="true"></span></button>
                     <button class="theme-option" type="button" data-theme-choice="dark">Dark Mode <span class="theme-check" aria-hidden="true"></span></button>
                     <div class="settings-menu-divider"></div>
+                    <button id="addAccountBtn" class="settings-action-btn" type="button">＋ Add Account</button>
+                    <button id="switchAccountBtn" class="settings-action-btn" type="button">⇄ Switch Account</button>
+                    <button id="manageAccountsBtn" class="settings-action-btn" type="button">Manage Accounts</button>
+                    <div class="settings-menu-divider"></div>
                     <button id="logoutBtn" class="settings-logout-btn" type="button">Logout</button>
                 </div>
             </div>
@@ -298,6 +302,36 @@
                     <button class="summary-reveal-btn" type="button" data-summary-key="expense">Tap to view</button>
                 </div>
             </section>
+
+            <section class="safe-spend-card" aria-live="polite">
+                <div class="safe-spend-copy">
+                    <span class="safe-spend-eyebrow">SMART MONEY GUIDE</span>
+                    <h3>Safe-to-Spend</h3>
+                    <p id="safeSpendDescription">Your balance after setting aside upcoming bills.</p>
+                </div>
+                <div class="safe-spend-value">
+                    <strong id="safeSpendAmount">₹0</strong>
+                    <span id="safeSpendBills">Upcoming bills: ₹0</span>
+                </div>
+            </section>
+
+            <div id="accountModal" class="account-modal" hidden>
+                <div class="account-modal-backdrop" data-account-close></div>
+                <section class="account-modal-card" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
+                    <button class="summary-modal-close" type="button" data-account-close aria-label="Close">×</button>
+                    <h3 id="accountModalTitle">Add another account</h3>
+                    <p id="accountModalDescription">Sign in to add an account to this device. Maximum 3 accounts.</p>
+                    <form id="addAccountForm">
+                        <label for="addAccountEmail">Email Address</label>
+                        <input id="addAccountEmail" type="email" autocomplete="username" placeholder="Enter email" required>
+                        <label for="addAccountPassword">Password</label>
+                        <input id="addAccountPassword" type="password" autocomplete="current-password" placeholder="Enter password" required>
+                        <p id="accountModalMessage" class="account-modal-message" role="alert"></p>
+                        <button id="addAccountSubmit" type="submit">Add Account</button>
+                    </form>
+                    <div id="accountList" class="account-list" hidden></div>
+                </section>
+            </div>
 
             <div id="summaryVerifyModal" class="summary-modal" hidden>
                 <div class="summary-modal-backdrop" data-summary-close></div>
