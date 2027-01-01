@@ -1579,3 +1579,80 @@ html[data-theme="dark"] .reminder-bell.has-alerts {
     .reminder-bell.has-alerts,
     .reminder-bell.has-alerts .reminder-message-icon { animation: none; }
 }
+
+
+/* Compact horizontal financial summary cards on mobile */
+@media (max-width: 600px) {
+    .summary-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        align-items: stretch;
+    }
+
+    .summary-card {
+        min-width: 0;
+        min-height: 126px;
+        padding: 12px 9px;
+        border-radius: 11px;
+        gap: 0;
+    }
+
+    .summary-card-heading {
+        min-height: 30px;
+        align-items: flex-start;
+    }
+
+    .summary-card-heading p,
+    .summary-card p {
+        font-size: 10px;
+        line-height: 1.3;
+        overflow-wrap: anywhere;
+    }
+
+    .summary-card h2 {
+        font-size: 14px;
+        line-height: 1.25;
+        margin: 7px 0;
+        overflow-wrap: anywhere;
+    }
+
+    /* Keep the card clean while its amount is private. */
+    .summary-card h2.summary-hidden {
+        display: none;
+    }
+
+    .summary-card > span {
+        display: none;
+    }
+
+    .summary-reveal-btn {
+        width: 100%;
+        min-height: 30px;
+        margin-top: auto;
+        padding: 5px 3px;
+        border-radius: 7px;
+        font-size: 10px;
+        line-height: 1.2;
+        white-space: nowrap;
+    }
+}
+
+@media (max-width: 360px) {
+    .summary-grid {
+        gap: 6px;
+    }
+
+    .summary-card {
+        padding: 10px 6px;
+        min-height: 120px;
+    }
+
+    .summary-card-heading p,
+    .summary-card p {
+        font-size: 9px;
+    }
+
+    .summary-reveal-btn {
+        font-size: 9px;
+    }
+}
