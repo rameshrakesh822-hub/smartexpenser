@@ -574,7 +574,10 @@ function hideSummaryAmounts() {
     summaryAmountsRevealed = false;
     const elements = { balance: balanceElement, income: incomeElement, expense: expenseElement };
     Object.entries(elements).forEach(([key, element]) => {
-        if (element) element.textContent = "••••••";
+        if (element) {
+            element.textContent = "••••••";
+            element.classList.add("summary-hidden");
+        }
     });
     document.querySelectorAll(".summary-reveal-btn").forEach(button => {
         button.textContent = "Tap to view";
@@ -631,7 +634,10 @@ summaryVerifyForm.addEventListener("submit", async event => {
 
         const elements = { balance: balanceElement, income: incomeElement, expense: expenseElement };
         Object.entries(elements).forEach(([key, element]) => {
-            if (element) element.textContent = formatCurrency(summaryValues[key]);
+            if (element) {
+                element.textContent = formatCurrency(summaryValues[key]);
+                element.classList.remove("summary-hidden");
+            }
         });
         summaryAmountsRevealed = true;
         document.querySelectorAll(".summary-reveal-btn").forEach(button => {
