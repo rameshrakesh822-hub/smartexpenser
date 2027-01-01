@@ -660,7 +660,7 @@ async function openDashboard() {
     loggedInUser.hidden = false;
 
     loggedInUser.textContent = currentUser
-        ? `Welcome, ${currentUser.name} 👋`
+        ? `Welcome, ${currentUser.name} `
         : "Welcome";
 
     await loadTransactions();
