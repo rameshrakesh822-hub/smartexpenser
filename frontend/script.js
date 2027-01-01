@@ -735,6 +735,11 @@ function hideSummaryAmounts() {
             element.classList.add("summary-hidden");
         }
     });
+    const safeSpendElement = document.getElementById("safeSpendAmount");
+    if (safeSpendElement) {
+        safeSpendElement.textContent = "••••••";
+        safeSpendElement.classList.add("summary-hidden");
+    }
     document.querySelectorAll(".summary-reveal-btn").forEach(button => {
         button.textContent = "Tap to view";
         button.setAttribute("aria-label", "Verify password to view " + button.dataset.summaryKey);
