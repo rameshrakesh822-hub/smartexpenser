@@ -1023,7 +1023,7 @@ select:focus-visible {
 
 .comparison-panel{margin-top:22px}
 .comparison-heading,.comparison-actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.comparison-actions select{width:auto;min-width:130px}
+.comparison-actions select{width:auto;min-width:130px;min-height:38px;padding:9px 14px;background:#eff6ff;border:1px solid transparent;border-radius:7px;color:#2563eb;cursor:pointer;font:inherit;font-size:13px}
 .comparison-insight{margin:14px 0 8px;color:#475569;font-size:13px}
 .comparison-chart-wrap{width:100%;min-height:240px;overflow:hidden}
 #monthlyComparisonChart{display:block;width:100%;height:240px}
@@ -1407,13 +1407,15 @@ html[data-theme="dark"] .reminder-empty { color: #9fb0c7; }
 html[data-theme="dark"] .reminder-panel-heading { border-color: #2b3a52; }
 html[data-theme="dark"] .reminder-bell,
 html[data-theme="dark"] .summary-reveal-btn,
-html[data-theme="dark"] .refresh-btn {
+html[data-theme="dark"] .refresh-btn,
+html[data-theme="dark"] .comparison-actions select {
     background: #1c2a40;
     color: #dbeafe;
     border-color: #3a4b66;
 }
 html[data-theme="dark"] .summary-reveal-btn:hover,
-html[data-theme="dark"] .refresh-btn:hover { background: #263a58; }
+html[data-theme="dark"] .refresh-btn:hover,
+html[data-theme="dark"] .comparison-actions select:hover { background: #263a58; }
 html[data-theme="dark"] .summary-card h2.summary-hidden { color: #9fb0c7; }
 html[data-theme="dark"] .summary-modal-card h3 { color: #f1f5f9; }
 html[data-theme="dark"] .summary-modal-card form label { color: #dbeafe; }
