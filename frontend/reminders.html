@@ -123,6 +123,24 @@
             h1 { font-size: 20px; }
         }
 
+        /* Keep both reminder due-date fields aligned with the other mobile inputs. */
+        @media (max-width: 600px) {
+            #reminderForm input[type="date"],
+            #editForm input[type="date"] {
+                display: block;
+                width: 100%;
+                max-width: 100%;
+                min-width: 0;
+                height: 44px;
+                min-height: 44px;
+                padding: 10px 12px;
+                box-sizing: border-box;
+                font-size: 16px;
+                -webkit-appearance: none;
+                appearance: none;
+            }
+        }
+
         /* Shared Light/Dark theme preference from the main dashboard */
         body[data-theme="dark"] { background:#0b1220; color:#e5edf8; }
         body[data-theme="dark"] section,
