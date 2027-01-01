@@ -7,6 +7,7 @@ let currentUser = null;
 let resetToken = null;
 let reminderRefreshTimer = null;
 let summaryValues = { balance: 0, income: 0, expense: 0 };
+let safeSpendValue = 0;
 let pendingSummaryKey = null;
 let summaryAmountsRevealed = false;
 let summaryRevealTimer = null;
@@ -794,6 +795,11 @@ summaryVerifyForm.addEventListener("submit", async event => {
                 element.classList.remove("summary-hidden");
             }
         });
+        const safeSpendElement = document.getElementById("safeSpendAmount");
+        if (safeSpendElement) {
+            safeSpendElement.textContent = formatCurrency(safeSpendValue);
+            safeSpendElement.classList.remove("summary-hidden");
+        }
         summaryAmountsRevealed = true;
         document.querySelectorAll(".summary-reveal-btn").forEach(button => {
             button.textContent = "Hide amounts";
@@ -829,8 +835,9 @@ async function loadSafeToSpend() {
             return due >= today && due <= end;
         });
         const reservedBills = upcoming.reduce((sum, item) => sum + Number(item.amount || 0), 0);
-        const safeAmount = Math.max(0, Number(summaryValues.balance || 0) - reservedBills);
-        amountEl.textContent = formatCurrency(safeAmount);
+        safeSpendValue = Math.max(0, Number(summaryValues.balance || 0) - reservedBills);
+        amountEl.textContent = "••••••";
+        amountEl.classList.add("summary-hidden");
         billsEl.textContent = "Upcoming bills (30 days): " + formatCurrency(reservedBills);
         descriptionEl.textContent = "Estimated balance after setting aside unpaid bills due in the next 30 days.";
     } catch (error) {
@@ -874,12 +881,15 @@ function logout(reason = "") {
     if (reminderPanel) reminderPanel.hidden = true;
     hideSummaryAmounts();
     closeSummaryVerifyModal();
+    const loggedOutEmail = currentUser?.email;
     authToken = null;
     currentUser = null;
 
     sessionStorage.removeItem("expenseToken");
-    savedAccounts = savedAccounts.filter(account => account.email !== currentUser?.email);
-    saveAccounts();
+    if (loggedOutEmail) {
+        savedAccounts = savedAccounts.filter(account => account.email !== loggedOutEmail);
+        saveAccounts();
+    }
 
     dashboardSection.hidden = true;
     authSection.hidden = false;
